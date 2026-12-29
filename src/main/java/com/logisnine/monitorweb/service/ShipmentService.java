@@ -1,5 +1,6 @@
 package com.logisnine.monitorweb.service;
 
+import com.logisnine.monitorweb.dto.DashboardRefreshResponse;
 import com.logisnine.monitorweb.dto.JudgementRuleView;
 import com.logisnine.monitorweb.dto.DashboardEventView;
 import com.logisnine.monitorweb.dto.LatestReadingView;
@@ -87,6 +88,15 @@ public class ShipmentService {
         return shipmentMapper.findReadingsForChart(shipment.getShipmentId(), loggerId, shipment.getStartedAt(), shipment.getEndedAt());
     }
 
+    public List<ReadingChartView> findRecentReadingsForChart(Long shipmentId, String loggerId) {
+
+        if (loggerId == null || loggerId.isBlank()) {
+            return List.of();
+        }
+
+        return shipmentMapper.findRecentReadingsForChart(shipmentId, loggerId);
+    }
+
     public List<RoutePointView> findRoutePoints(Long shipmentId) {
 
         ShipmentDetailView shipment = shipmentMapper.findDetailById(shipmentId);
@@ -128,6 +138,74 @@ public class ShipmentService {
 
     public List<DashboardEventView> findRecentDashboardEvents() {
         return shipmentMapper.findRecentDashboardEvents();
+    }
+
+    public DashboardRefreshResponse findDashboardRefresh(String status) {
+
+        List<ShipmentListView> allShipments = findShipmentList();
+
+        List<DashboardEventView> recentEvents = findRecentDashboardEvents();
+
+
+        /*
+         * =====================================================
+         * 요약 건수
+         * =====================================================
+         */
+
+        long totalCount = allShipments.size();
+
+
+        long readyCount = allShipments.stream().filter(s -> "READY".equals(s.getStatus())).count();
+
+
+        long inProgressCount = allShipments.stream().filter(s -> "IN_PROGRESS".equals(s.getStatus())).count();
+
+
+        long completedCount = allShipments.stream().filter(s -> "COMPLETED".equals(s.getStatus())).count();
+
+
+        long temperatureAlertCount = allShipments.stream()
+
+                .filter(s -> "IN_PROGRESS".equals(s.getStatus()))
+
+                .filter(s -> s.getActiveTempAlertCount() != null && s.getActiveTempAlertCount() > 0)
+
+                .count();
+
+
+        /*
+         * =====================================================
+         * 하단 목록 필터
+         * =====================================================
+         */
+
+        List<ShipmentListView> shipments;
+
+
+        if ("ALL".equals(status)) {
+
+            shipments = allShipments;
+
+        } else if ("ALERT".equals(status)) {
+
+            shipments = allShipments.stream()
+
+                    .filter(s -> s.getActiveTempAlertCount() != null && s.getActiveTempAlertCount() > 0)
+
+                    .toList();
+
+        } else {
+
+            shipments = allShipments.stream()
+
+                    .filter(s -> status.equals(s.getStatus()))
+
+                    .toList();
+        }
+
+
+        return new DashboardRefreshResponse(allShipments, shipments, recentEvents, totalCount, readyCount, inProgressCount, completedCount, temperatureAlertCount);
     }
 
     @Transactional
@@ -269,9 +347,7 @@ public class ShipmentService {
          */
         if (shipment.getAlerts() != null) {
 
-            shipment.getAlerts().sort(
-                    java.util.Comparator.comparing(ShipmentDetailView.AlertView::getOccurredAt, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
-            );
+            shipment.getAlerts().sort(java.util.Comparator.comparing(ShipmentDetailView.AlertView::getOccurredAt, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())));
         }
 
 
@@ -286,11 +362,7 @@ public class ShipmentService {
         String elapsedTime = hours + "시간 " + minutes + "분";
 
 
-        return ShipmentReportView.builder()
-                .shipment(shipment)
-                .sensorSummary(sensorSummary)
-                .elapsedTime(elapsedTime)
-                .build();
+        return ShipmentReportView.builder().shipment(shipment).sensorSummary(sensorSummary).elapsedTime(elapsedTime).build();
     }
 
     private String normalizeVehicleNumber(String vehicleNumber) {
@@ -301,4 +373,5 @@ public class ShipmentService {
 
         return vehicleNumber.replaceAll("\\s+", "").trim().toUpperCase();
     }
+
 }

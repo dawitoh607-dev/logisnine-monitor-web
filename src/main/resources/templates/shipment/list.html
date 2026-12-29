@@ -43,28 +43,32 @@
         <a th:href="@{/shipments(status='ALL')}"
            th:classappend="${selectedStatus == 'ALL'} ? ' active'">
             전체
-            <span class="filter-count"
+            <span id="dashboardTotalCount"
+                  class="filter-count"
                   th:text="${totalCount}">0</span>
         </a>
 
         <a th:href="@{/shipments(status='IN_PROGRESS')}"
            th:classappend="${selectedStatus == 'IN_PROGRESS'} ? ' active'">
             운송중
-            <span class="filter-count"
+            <span id="dashboardInProgressCount"
+                  class="filter-count"
                   th:text="${inProgressCount}">0</span>
         </a>
 
         <a th:href="@{/shipments(status='READY')}"
            th:classappend="${selectedStatus == 'READY'} ? ' active'">
             운송대기
-            <span class="filter-count"
+            <span id="dashboardReadyCount"
+                  class="filter-count"
                   th:text="${readyCount}">0</span>
         </a>
 
         <a th:href="@{/shipments(status='COMPLETED')}"
            th:classappend="${selectedStatus == 'COMPLETED'} ? ' active'">
             완료
-            <span class="filter-count"
+            <span id="dashboardCompletedCount"
+                  class="filter-count"
                   th:text="${completedCount}">0</span>
         </a>
 
@@ -229,13 +233,17 @@
             </div>
         </div>
 
-        <div class="recent-event-empty"
-             th:if="${recentEvents == null or #lists.isEmpty(recentEvents)}">
+        <div id="dashboardRecentEventEmpty"
+             class="recent-event-empty"
+             th:hidden="${recentEvents != null and !#lists.isEmpty(recentEvents)}">
+
             최근 발생한 이벤트가 없습니다.
+
         </div>
 
-        <div class="recent-event-list"
-             th:if="${recentEvents != null and !#lists.isEmpty(recentEvents)}">
+        <div id="dashboardRecentEventList"
+             class="recent-event-list"
+             th:hidden="${recentEvents == null or #lists.isEmpty(recentEvents)}">
 
             <a class="recent-event-item"
                th:each="event : ${recentEvents}"
@@ -292,15 +300,17 @@
             </a>
         </div>
 
-        <div class="empty-state"
-             th:if="${shipments == null or #lists.isEmpty(shipments)}">
+        <div id="dashboardShipmentEmpty"
+             class="empty-state"
+             th:hidden="${shipments != null and !#lists.isEmpty(shipments)}">
             <i class="bi bi-inbox"></i>
             <strong>운송 내역이 없습니다.</strong>
             <span>선택한 상태의 운송이 없습니다.</span>
         </div>
 
-        <div class="shipment-list"
-             th:if="${shipments != null and !#lists.isEmpty(shipments)}">
+        <div id="dashboardShipmentList"
+             class="shipment-list"
+             th:hidden="${shipments == null or #lists.isEmpty(shipments)}">
 
             <a class="shipment-card"
                th:each="shipment : ${shipments}"

@@ -126,6 +126,53 @@
 
     </select>
 
+    <!-- =====================================================
+     대시보드 온도 미니차트 (최근 18건)
+====================================================== -->
+
+    <select id="findRecentReadingsForChart"
+            resultType="com.logisnine.monitorweb.dto.ReadingChartView">
+
+        SELECT
+        recent.measured_at,
+        recent.temperature,
+        recent.humidity
+
+        FROM (
+        SELECT
+        r.reading_id,
+        r.measured_at,
+        r.temperature,
+        r.humidity
+
+        FROM readings r
+
+        JOIN shipments s
+        ON s.shipment_id = r.shipment_id
+
+        WHERE r.shipment_id = #{shipmentId}
+        AND r.logger_id = #{loggerId}
+        AND r.temperature IS NOT NULL
+        AND r.measured_at &gt;= s.started_at
+        AND (
+        s.ended_at IS NULL
+        OR r.measured_at &lt;= s.ended_at
+        )
+
+        ORDER BY
+        r.measured_at DESC,
+        r.reading_id DESC
+
+        LIMIT 18
+
+        ) recent
+
+        ORDER BY
+        recent.measured_at ASC,
+        recent.reading_id ASC
+
+    </select>
+
 
     <!-- =====================================================
          운행 경로
@@ -365,14 +412,14 @@
         ON s.shipment_id = a.shipment_id
 
         LEFT JOIN LATERAL (
-            SELECT assignment.gateway_id
-            FROM shipment_device_assignments assignment
-            WHERE assignment.shipment_id = s.shipment_id
-            ORDER BY
-            (assignment.unassigned_at IS NULL) DESC,
-            assignment.assigned_at DESC,
-            assignment.assignment_id DESC
-            LIMIT 1
+        SELECT assignment.gateway_id
+        FROM shipment_device_assignments assignment
+        WHERE assignment.shipment_id = s.shipment_id
+        ORDER BY
+        (assignment.unassigned_at IS NULL) DESC,
+        assignment.assigned_at DESC,
+        assignment.assignment_id DESC
+        LIMIT 1
         ) current_assignment ON TRUE
 
         WHERE a.alert_type IN ('TEMP_HIGH', 'TEMP_LOW', 'SHOCK')

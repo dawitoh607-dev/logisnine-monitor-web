@@ -1,6 +1,7 @@
 package com.logisnine.monitorweb.controller;
 
 import com.logisnine.monitorweb.dto.DashboardEventView;
+import com.logisnine.monitorweb.dto.DashboardRefreshResponse;
 import com.logisnine.monitorweb.dto.MapAlertView;
 import com.logisnine.monitorweb.dto.ReadingChartView;
 import com.logisnine.monitorweb.dto.RoutePointView;
@@ -54,49 +55,27 @@ public class ShipmentController {
     @GetMapping
     public String list(@RequestParam(defaultValue = "ALL") String status, Model model) {
 
-        List<ShipmentListView> allShipments = shipmentService.findShipmentList();
-        List<DashboardEventView> recentEvents = shipmentService.findRecentDashboardEvents();
 
-        // =====================================================
-        // 대시보드 요약
-        // =====================================================
+        DashboardRefreshResponse dashboard = shipmentService.findDashboardRefresh(status);
 
-        long totalCount = allShipments.size();
-        long readyCount = allShipments.stream().filter(s -> "READY".equals(s.getStatus())).count();
-        long inProgressCount = allShipments.stream().filter(s -> "IN_PROGRESS".equals(s.getStatus())).count();
-        long completedCount = allShipments.stream().filter(s -> "COMPLETED".equals(s.getStatus())).count();
-        long temperatureAlertCount = allShipments.stream()
-                .filter(s -> "IN_PROGRESS".equals(s.getStatus()))
-                .filter(s -> s.getActiveTempAlertCount() != null && s.getActiveTempAlertCount() > 0)
-                .count();
-
-        // =====================================================
-        // 하단 카드 목록 필터
-        // 지도는 필터와 관계없이 READY / IN_PROGRESS 전체를 유지한다.
-        // =====================================================
-
-        List<ShipmentListView> shipments;
-
-        if ("ALL".equals(status)) {
-            shipments = allShipments;
-        } else {
-            shipments = allShipments.stream()
-                    .filter(s -> status.equals(s.getStatus()))
-                    .toList();
-        }
-
-        model.addAttribute("dashboardShipments", shipments);
-        model.addAttribute("recentEvents", recentEvents);
-        model.addAttribute("shipments", shipments);
+        model.addAttribute("dashboardShipments", dashboard.getDashboardShipments());
+        model.addAttribute("recentEvents", dashboard.getRecentEvents());
+        model.addAttribute("shipments", dashboard.getShipments());
         model.addAttribute("selectedStatus", status);
-        model.addAttribute("totalCount", totalCount);
-        model.addAttribute("readyCount", readyCount);
-        model.addAttribute("inProgressCount", inProgressCount);
-        model.addAttribute("completedCount", completedCount);
-        model.addAttribute("temperatureAlertCount", temperatureAlertCount);
-
+        model.addAttribute("totalCount", dashboard.getTotalCount());
+        model.addAttribute("readyCount", dashboard.getReadyCount());
+        model.addAttribute("inProgressCount", dashboard.getInProgressCount());
+        model.addAttribute("completedCount", dashboard.getCompletedCount());
+        model.addAttribute("temperatureAlertCount", dashboard.getTemperatureAlertCount());
 
         return "shipment/list";
+    }
+
+    @GetMapping("/dashboard-refresh")
+    @ResponseBody
+    public DashboardRefreshResponse dashboardRefresh(@RequestParam(defaultValue = "ALL") String status) {
+
+        return shipmentService.findDashboardRefresh(status);
     }
 
     @GetMapping("/{shipmentId}/map-alerts")
@@ -118,6 +97,13 @@ public class ShipmentController {
     public List<ReadingChartView> readings(@PathVariable Long shipmentId, @RequestParam String loggerId) {
 
         return shipmentService.findReadingsForChart(shipmentId, loggerId);
+    }
+
+    @GetMapping("/{shipmentId}/readings/recent")
+    @ResponseBody
+    public List<ReadingChartView> recentReadings(@PathVariable Long shipmentId, @RequestParam String loggerId) {
+
+        return shipmentService.findRecentReadingsForChart(shipmentId, loggerId);
     }
 
     @GetMapping("/{shipmentId}")

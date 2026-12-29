@@ -40,19 +40,15 @@ public class DriverCheckInController {
     public String searchShipments(@ModelAttribute("driverForm") DriverCheckInForm form, Model model) {
 
         try {
-
             List<DriverShipmentCandidateView> candidates = driverCheckInService.findCandidates(form);
 
             model.addAttribute("candidates", candidates);
 
-
             if (candidates.isEmpty()) {
-
                 model.addAttribute("searchError", "해당 차량번호로 연결 가능한 운송건이 없습니다.");
             }
 
         } catch (Exception e) {
-
             model.addAttribute("searchError", e.getMessage());
         }
 
@@ -64,17 +60,11 @@ public class DriverCheckInController {
     public String confirm(@ModelAttribute DriverCheckInConfirmForm form, RedirectAttributes redirectAttributes) {
 
         try {
-
             Long shipmentId = driverCheckInService.confirm(form);
-
             redirectAttributes.addFlashAttribute("message", "Gateway 연결이 완료되었습니다.");
-
             return "redirect:/driver/check-in/complete";
-
         } catch (Exception e) {
-
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-
             return "redirect:/driver/check-in" + "?gatewayId=" + URLEncoder.encode(form.getGatewayId(), StandardCharsets.UTF_8);
         }
     }

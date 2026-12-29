@@ -78,4 +78,10 @@ public interface ShipmentMapper {
                               @Param("driverPhone") String driverPhone);
 
     List<DriverShipmentCandidateView> findDriverShipmentCandidates(@Param("vehicleNumber") String vehicleNumber);
+
+    List<ReadingChartView> findRecentReadingsForChart(
+            @Param("shipmentId") Long shipmentId,
+            @Param("loggerId") String loggerId
+    );
 }
+
