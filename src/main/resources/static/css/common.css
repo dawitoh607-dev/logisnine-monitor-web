@@ -1,0 +1,52 @@
+/* Shared primitives. Page styles retain their existing layout and overrides. */
+:root {
+    --brand-navy: #112a40;
+    --brand-blue: #3393ff;
+    --surface-light: #f4f7fb;
+    --text-dark: #16233c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Branded driver/form header */
+.top-header {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    background: var(--brand-navy);
+    color: white;
+}
+
+.top-header .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.top-header .brand-icon {
+    width: 25px;
+    height: 25px;
+}
+
+.top-header .brand-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.top-header .brand-text {
+    display: flex;
+    gap: 5px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.top-header .brand-text strong {
+    color: var(--brand-blue);
+}

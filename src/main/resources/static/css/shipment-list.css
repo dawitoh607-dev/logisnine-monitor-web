@@ -22,10 +22,6 @@
     --shadow: 0 8px 24px rgba(19, 42, 73, 0.08);
 }
 
-* {
-    box-sizing: border-box;
-}
-
 html,
 body {
     margin: 0;
@@ -51,20 +47,14 @@ select {
     font: inherit;
 }
 
-[hidden] {
-    display: none !important;
-}
-
 /* =====================================================
    HEADER - mobile only
 ===================================================== */
 .header {
     height: 60px;
     padding: 0 16px;
-
     background: #12263b;
     color: white;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -74,7 +64,6 @@ select {
     display: flex;
     align-items: center;
     gap: 9px;
-
     font-size: 18px;
     font-weight: 700;
 }
@@ -90,14 +79,11 @@ select {
 .menu-button {
     border: 0;
     padding: 0;
-
     background: transparent;
     color: white;
-
     font-size: 30px;
     cursor: pointer;
 }
-
 
 /* =====================================================
    SHELL
@@ -234,7 +220,6 @@ select {
     font-size: 17px;
     font-weight: 850;
 }
-
 
 /* =====================================================
    MAP
@@ -397,11 +382,9 @@ select {
 .selected-shipment-panel {
     margin-top: 10px;
     padding: 14px;
-
     background: #ffffff;
     border: 1px solid #e4eaf1;
     border-radius: 16px;
-
     box-shadow: 0 6px 18px rgba(20, 45, 75, 0.08);
     animation: panelOpen 0.18s ease-out;
 }
@@ -761,11 +744,9 @@ select {
 .recent-events-section {
     margin-top: 10px;
     padding: 12px;
-
     background: #ffffff;
     border: 1px solid #e4eaf1;
     border-radius: 16px;
-
     box-shadow: 0 4px 14px rgba(20, 45, 75, 0.05);
 }
 
@@ -1136,37 +1117,26 @@ select {
     }
 }
 
-
-
-
 .status-filter {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr)) 38px;
     align-items: center;
-
     gap: 2px;
-
     margin-bottom: 8px;
     padding: 3px;
-
     border: 1px solid #e1e6ec;
     border-radius: 12px;
-
     background: white;
 }
 
 .status-filter a {
     height: 34px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 9px;
-
     color: #68788d;
     text-decoration: none;
-
     font-size: 11px;
     font-weight: 750;
 }
@@ -1179,37 +1149,27 @@ select {
 .status-filter > a:not(.shipment-create-filter) {
     min-width: 0;
     height: 36px;
-
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 3px;
-
     padding: 0;
-
     border-radius: 9px;
-
     white-space: nowrap;
 }
 
 .status-filter > .shipment-create-filter {
     width: 32px;
     height: 32px;
-
     padding: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     justify-self: center;
     align-self: center;
-
     border-radius: 9px;
-
     background: #2f80ed;
     color: #ffffff;
-
     font-size: 15px;
     text-decoration: none;
 }
@@ -1221,55 +1181,15 @@ select {
     opacity: 0.75;
 }
 
-/* 지도 관제 대상 건수 */
-.map-target-count {
-    display: block;
-    margin-top: 4px;
-    color: #68788d;
-    font-size: 12px;
-}
-
-
-/* 운송 목록 더보기 */
-.shipment-load-more {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 16px 0;
-}
-
-
-/* 현재 조회 건수 */
-.shipment-list-count {
-    color: #68788d;
-    font-size: 12px;
-}
-
-
-/* 더보기 버튼 */
-.load-more-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    width: 100%;
-    min-height: 44px;
-
-    border: 1px solid #dfe5ec;
-    border-radius: 10px;
-
-    background: #ffffff;
-    color: #35506f;
-
-    font-size: 14px;
-    font-weight: 600;
-
-    cursor: pointer;
-}
-
-.load-more-button:disabled {
-    opacity: 0.6;
+.panel-action:disabled {
+    opacity: .55;
     cursor: default;
 }
+
+/* 카드 목록의 표시 건수와 더보기 버튼 */
+.more-area { display:grid; gap:10px; margin-top:14px; text-align:center; color:#53647a; font-size:13px; }
+.more-area button { min-height:46px; background:white; color:#175bb3; border:1px solid #cbdcf1; border-radius:12px; font:inherit; font-weight:700; cursor:pointer; }
+.more-area button:disabled { opacity:.6; }
+#refreshError:empty { display:none; }
+#refreshError { color:#ac3232; }
+#dashboardMarkerCount { color:#526782; font-size:13px; }

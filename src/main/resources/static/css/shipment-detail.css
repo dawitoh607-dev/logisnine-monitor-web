@@ -1,12 +1,7 @@
-* {
-    box-sizing: border-box;
-}
-
 html,
 body {
     margin: 0;
     padding: 0;
-
     background: #f5f7fa;
 
     font-family:
@@ -15,8 +10,7 @@ body {
             BlinkMacSystemFont,
             "Segoe UI",
             sans-serif;
-
-    color: #16233c;
+    color: var(--text-dark);
 }
 
 /* =====================================================
@@ -25,14 +19,11 @@ body {
 
 .header {
     height: 72px;
-
     background: #12263b;
     color: white;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     padding: 0 22px;
 }
 
@@ -40,7 +31,6 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-
     font-size: 21px;
     font-weight: 700;
 }
@@ -57,11 +47,9 @@ body {
     border: 0;
     background: transparent;
     color: white;
-
     font-size: 34px;
     cursor: pointer;
 }
-
 
 /* =====================================================
    MAIN
@@ -70,12 +58,9 @@ body {
 .container {
     width: 100%;
     max-width: 760px;
-
     margin: 0 auto;
-
     padding: 18px 14px;
 }
-
 
 /* =====================================================
    운송 SUMMARY
@@ -83,11 +68,8 @@ body {
 
 .shipment-summary {
     background: white;
-
     padding: 18px;
-
     border-radius: 16px;
-
     margin-bottom: 14px;
 }
 
@@ -95,7 +77,6 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     margin-bottom: 22px;
 }
 
@@ -103,11 +84,9 @@ body {
     display: flex;
     gap: 8px;
     align-items: center;
-
     font-weight: 700;
     font-size: 21px;
-
-    color: #16233c;
+    color: var(--text-dark);
     text-decoration: none;
     cursor: pointer;
 }
@@ -115,7 +94,7 @@ body {
 .page-title:hover,
 .page-title:visited,
 .page-title:active {
-    color: #16233c;
+    color: var(--text-dark);
     text-decoration: none;
 }
 
@@ -123,14 +102,10 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     min-width: 72px;
     height: 38px;
-
     padding: 0 14px;
-
     border-radius: 12px;
-
     font-size: 13px;
     font-weight: 800;
 }
@@ -141,13 +116,11 @@ body {
     color: #1d4ed8;
 }
 
-
 /* 운송중 */
 .status-badge.in-progress {
     background: #d1fae5;
     color: #047857;
 }
-
 
 /* 완료 */
 .status-badge.ready {
@@ -158,14 +131,12 @@ body {
 .shipment-id {
     font-size: 27px;
     font-weight: 800;
-
     margin-bottom: 6px;
 }
 
 .cargo-name {
     color: #54657d;
     font-size: 17px;
-
     margin-bottom: 8px;
 }
 
@@ -173,10 +144,8 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-
     font-size: 18px;
     font-weight: 700;
-
     margin-bottom: 20px;
 }
 
@@ -184,11 +153,8 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-
     border-top: 1px solid #edf0f5;
-
     padding-top: 15px;
-
     font-size: 14px;
 }
 
@@ -200,24 +166,19 @@ body {
 .shipment-time .label {
     display: block;
     color: #687a91;
-
     margin-bottom: 4px;
 }
 
 .elapsed {
     margin-left: auto;
-
     border-left: 1px solid #e3e8ef;
-
     padding-left: 20px;
-
     text-align: right;
 }
 
 .elapsed span {
     display: block;
     color: #687a91;
-
     margin-bottom: 3px;
 }
 
@@ -226,19 +187,15 @@ body {
     font-size: 20px;
 }
 
-
 /* =====================================================
    CARD
 ===================================================== */
 
 .card {
     background: white;
-
     border: 1px solid #e4e9f0;
     border-radius: 16px;
-
     margin-bottom: 14px;
-
     padding: 14px;
 }
 
@@ -246,10 +203,8 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     font-size: 18px;
     font-weight: 800;
-
     margin-bottom: 14px;
 }
 
@@ -266,10 +221,8 @@ body {
 .legend {
     display: flex;
     gap: 10px;
-
     font-size: 11px;
     font-weight: 500;
-
     color: #53657c;
 }
 
@@ -282,7 +235,6 @@ body {
 .legend-line {
     width: 22px;
     height: 4px;
-
     background: #1677ff;
     border-radius: 3px;
 }
@@ -290,9 +242,7 @@ body {
 .dot {
     width: 9px;
     height: 9px;
-
     display: inline-block;
-
     border-radius: 50%;
 }
 
@@ -304,18 +254,14 @@ body {
     background: #f5a000;
 }
 
-
 /* =====================================================
    지도 Placeholder
 ===================================================== */
 
 .map-placeholder {
     height: 280px;
-
     position: relative;
-
     overflow: hidden;
-
     border-radius: 14px;
 
     background:
@@ -330,9 +276,7 @@ body {
 
 .map-placeholder::before {
     content: "";
-
     position: absolute;
-
     inset: 0;
 
     background-image:
@@ -345,22 +289,18 @@ body {
                     rgba(255, 255, 255, 0.35) 1px,
                     transparent 1px
             );
-
     background-size: 45px 45px;
 }
 
 .route-svg {
     position: absolute;
-
     inset: 0;
-
     width: 100%;
     height: 100%;
 }
 
 .map-label {
     position: absolute;
-
     font-weight: 800;
 }
 
@@ -376,12 +316,9 @@ body {
 
 .map-event {
     position: absolute;
-
     display: flex;
     flex-direction: column;
-
     align-items: center;
-
     font-size: 11px;
     font-weight: 700;
 }
@@ -393,7 +330,6 @@ body {
 .map-event.start {
     left: 17%;
     top: 52%;
-
     color: #1677ff;
 }
 
@@ -405,11 +341,8 @@ body {
 .temp-event span {
     border: 1px solid #ff4555;
     color: #ff3447;
-
     background: white;
-
     border-radius: 8px;
-
     padding: 6px 8px;
 }
 
@@ -421,21 +354,16 @@ body {
 .shock-event span {
     border: 1px solid #f59c00;
     color: #ed9200;
-
     background: white;
-
     border-radius: 8px;
-
     padding: 6px 8px;
 }
 
 .map-event.current {
     right: 20%;
     top: 55%;
-
     color: #1677ff;
 }
-
 
 /* =====================================================
    CURRENT STATUS
@@ -443,7 +371,6 @@ body {
 
 .reference-time {
     color: #6e7c90;
-
     font-size: 12px;
     font-weight: 500;
 }
@@ -451,41 +378,32 @@ body {
 .status-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-
     gap: 8px;
 }
 
 .status-box {
     min-height: 114px;
-
     padding: 12px 8px;
-
     border-radius: 12px;
-
     background: #f4f8fc;
-
     display: flex;
     flex-direction: column;
     align-items: center;
-
     text-align: center;
 }
 
 .status-box i {
     font-size: 25px;
-
     margin-bottom: 5px;
 }
 
 .status-box span {
     color: #50627a;
-
     font-size: 12px;
 }
 
 .status-box strong {
     font-size: 22px;
-
     margin: 4px 0;
 }
 
@@ -502,7 +420,6 @@ body {
     color: #12ae66 !important;
 }
 
-
 /* =====================================================
    ALERT COUNTS
 ===================================================== */
@@ -510,20 +427,15 @@ body {
 .alert-count-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-
     gap: 10px;
-
     margin-top: 10px;
 }
 
 .alert-count {
     display: grid;
     grid-template-columns: 40px 1fr 20px;
-
     align-items: center;
-
     padding: 13px;
-
     border-radius: 12px;
 }
 
@@ -533,32 +445,25 @@ body {
 
 .alert-count span {
     display: block;
-
     font-size: 12px;
-
     color: #556479;
 }
 
 .alert-count strong {
     display: block;
-
     font-size: 21px;
-
     margin-top: 2px;
 }
 
 .alert-count.temperature {
     background: #fff1f1;
-
     color: #f0313f;
 }
 
 .alert-count.shock {
     background: #fff6e6;
-
     color: #ef9700;
 }
-
 
 /* =====================================================
    TABS
@@ -566,39 +471,27 @@ body {
 
 .tabs {
     display: flex;
-
     overflow-x: auto;
-
     background: white;
-
     border: 1px solid #e4e9f0;
     border-radius: 14px 14px 0 0;
-
     margin-top: 14px;
 }
 
 .tab {
     min-width: 90px;
-
     padding: 14px 10px;
-
     border: 0;
-
     background: transparent;
-
     color: #53667e;
-
     font-weight: 700;
-
     cursor: pointer;
 }
 
 .tab.active {
     color: #0878ff;
-
     border-bottom: 3px solid #0878ff;
 }
-
 
 /* =====================================================
    CHART
@@ -608,32 +501,25 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     margin-bottom: 14px;
 }
 
 .chart-header h3 {
     margin: 0;
-
     font-size: 18px;
 }
 
 .chart-header select {
     border: 1px solid #dce2ea;
-
     border-radius: 8px;
-
     padding: 7px 9px;
-
     background: white;
 }
 
 .chart-wrapper {
     width: 100%;
-
     height: 280px;
 }
-
 
 /* =====================================================
    ALERT LIST
@@ -642,26 +528,22 @@ body {
 .view-all {
     font-size: 12px;
     color: #52647b;
-
     font-weight: 500;
 }
 
 .alert-list {
     display: flex;
     flex-direction: column;
-
     gap: 7px;
 }
 
 .alert-row.temperature {
     background: #fff2f2;
-
     color: #e62b3a;
 }
 
 .alert-row.shock {
     background: #fff6e6;
-
     color: #e98e00;
 }
 
@@ -674,14 +556,12 @@ body {
 ===================================================== */
 
 @media (max-width: 600px) {
-
     .container {
         padding: 12px 10px;
     }
 
     .header {
         height: 62px;
-
         padding: 0 16px;
     }
 
@@ -774,15 +654,11 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     gap: 8px;
-
     padding: 24px 16px;
     margin-bottom: 16px;
-
     border: 1px solid #eeeeee;
     border-radius: 12px;
-
     color: #888888;
     font-size: 13px;
 }
@@ -804,7 +680,6 @@ body {
     overflow: hidden;
 }
 
-
 /* =====================================================
    LOGGER
 ===================================================== */
@@ -823,7 +698,6 @@ body {
     background: #ffffff;
 }
 
-
 /* Header */
 
 .logger-panel-header {
@@ -831,7 +705,6 @@ body {
     flex-direction: row !important;
     align-items: center;
     justify-content: space-between;
-
     width: 100%;
     margin-bottom: 14px;
 }
@@ -840,7 +713,6 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-
     font-size: 14px;
     color: #172033;
 }
@@ -849,12 +721,9 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 28px;
     height: 28px;
-
     border-radius: 8px;
-
     background: #edf5ff;
     color: #1677ff;
 }
@@ -867,16 +736,11 @@ body {
 .latest-badge {
     display: inline-flex;
     align-items: center;
-
     gap: 4px;
-
     padding: 4px 7px;
-
     border-radius: 14px;
-
     font-size: 11px;
     font-weight: 700;
-
     white-space: nowrap;
 }
 
@@ -884,26 +748,19 @@ body {
     font-size: 6px;
 }
 
-
 /* 정상 */
 
 .latest-badge.normal {
-
     background: #dcfce7;
-
     color: #047857;
 }
-
 
 /* 지연 */
 
 .latest-badge.delay {
-
     background: #fff7db;
-
     color: #a16207;
 }
-
 
 /* 연결 끊김 */
 
@@ -912,29 +769,22 @@ body {
     color: #d64545;
 }
 
-
 /* 수신정보 없음 */
 
 .latest-badge.unknown {
-
     background: #eef2f6;
-
     color: #64748b;
 }
 
 .logger-panel.receive-delay {
-
     border-color: #f2cc78;
-
     background: #fffdf7;
 }
-
 
 .logger-panel.receive-disconnected {
     border-color: #f3c2c2;
     background: #fffafa;
 }
-
 
 /* =====================================================
    SENSOR GRID
@@ -946,66 +796,48 @@ body {
     gap: 10px;
 }
 
-
 .sensor-item {
     min-width: 0;
     min-height: 120px;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     padding: 14px 8px;
-
     border-radius: 12px;
     background: #f6f9fd;
-
     text-align: center;
 }
-
 
 .sensor-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 34px;
     height: 34px;
-
     margin-bottom: 6px;
-
     font-size: 23px;
 }
 
-
 .sensor-label {
     margin-bottom: 5px;
-
     color: #68768a;
     font-size: 12px;
 }
 
-
 .sensor-value {
     color: #172033;
-
     font-size: 22px;
     font-weight: 700;
-
     line-height: 1.2;
 }
 
-
 .sensor-reference {
     margin-top: 7px;
-
     color: #8290a3;
     font-size: 10px;
-
     white-space: nowrap;
 }
-
 
 /* Sensor colors */
 
@@ -1023,7 +855,6 @@ body {
     color: #00a85a;
 }
 
-
 /* =====================================================
    OPERATION SUMMARY
 ===================================================== */
@@ -1031,76 +862,54 @@ body {
 .operation-summary {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-
     gap: 10px;
-
     margin-top: 16px;
 }
 
-
 .operation-item {
     position: relative;
-
     min-height: 82px;
-
     display: flex;
     align-items: center;
-
     gap: 10px;
-
     padding: 14px;
-
     border-radius: 12px;
 }
 
-
 .operation-icon {
     flex-shrink: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 34px;
     height: 34px;
-
     font-size: 21px;
 }
 
-
 .operation-info {
     min-width: 0;
-
     display: flex;
     flex-direction: column;
-
     gap: 3px;
 }
-
 
 .operation-info span {
     color: #68768a;
     font-size: 11px;
 }
 
-
 .operation-info strong {
     font-size: 19px;
     font-weight: 700;
 }
 
-
 .operation-arrow {
     position: absolute;
-
     right: 12px;
     top: 50%;
-
     transform: translateY(-50%);
-
     font-size: 14px;
 }
-
 
 /* 주행 */
 
@@ -1112,7 +921,6 @@ body {
 .operation-item.driving strong {
     color: #1677ff;
 }
-
 
 /* 온도 이탈 */
 
@@ -1126,7 +934,6 @@ body {
     color: #ff3b3b;
 }
 
-
 /* 충격 */
 
 .operation-item.shock-alert {
@@ -1139,7 +946,6 @@ body {
     color: #ff9500;
 }
 
-
 /* =====================================================
    EMPTY
 ===================================================== */
@@ -1149,17 +955,12 @@ body {
     align-items: center;
     justify-content: center;
     flex-direction: column;
-
     gap: 7px;
-
     min-height: 120px;
     margin-top: 14px;
-
     border: 1px dashed #d8dee8;
     border-radius: 12px;
-
     background: #fafbfd;
-
     color: #8b97a8;
     font-size: 12px;
 }
@@ -1168,13 +969,11 @@ body {
     font-size: 24px;
 }
 
-
 /* =====================================================
    MOBILE
 ===================================================== */
 
 @media (max-width: 480px) {
-
     .logger-panel {
         padding: 13px;
     }
@@ -1219,7 +1018,6 @@ body {
 }
 
 @media (max-width: 480px) {
-
     .logger-latest {
         gap: 6px;
     }
@@ -1241,7 +1039,6 @@ body {
     margin-top: 14px;
 }
 
-
 /* 알림 한 건 */
 
 .alert-item {
@@ -1249,14 +1046,10 @@ body {
 
     /* 아이콘 | 내용 | 화살표 */
     grid-template-columns: 42px minmax(0, 1fr) 20px;
-
     align-items: center;
     gap: 12px;
-
     min-height: 88px;
-
     padding: 15px 16px;
-
     border-radius: 13px;
 
     transition:
@@ -1264,13 +1057,11 @@ body {
             background 0.15s ease;
 }
 
-
 /* 온도 */
 
 .alert-item.temperature {
     background: #fff2f2;
 }
-
 
 /* 충격 */
 
@@ -1278,39 +1069,29 @@ body {
     background: #fff7e8;
 }
 
-
 /* =====================================================
    ICON
 ===================================================== */
 
 .alert-item-icon {
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 42px;
     height: 42px;
-
     border-radius: 50%;
-
     background: #ffffff;
-
     font-size: 20px;
-
     flex-shrink: 0;
 }
-
 
 .alert-item.temperature .alert-item-icon {
     color: #ff3b4e;
 }
 
-
 .alert-item.shock .alert-item-icon {
     color: #ff9500;
 }
-
 
 /* =====================================================
    CONTENT
@@ -1320,205 +1101,137 @@ body {
     min-width: 0;
 }
 
-
 /* 제목 영역 */
 
 .alert-item-header {
-
     display: flex;
-
     align-items: center;
     justify-content: space-between;
-
     gap: 12px;
-
     margin-bottom: 7px;
 }
 
-
 .alert-title-group {
-
     display: flex;
-
     align-items: center;
-
     flex-wrap: wrap;
-
     gap: 7px;
-
     min-width: 0;
 }
-
 
 /* 제목 */
 
 .alert-item-title {
-
     font-size: 15px;
-
     font-weight: 700;
-
     line-height: 1.3;
 }
-
 
 .alert-item.temperature .alert-item-title {
     color: #f02d3d;
 }
 
-
 .alert-item.shock .alert-item-title {
     color: #ef8a00;
 }
 
-
 /* LOGGER */
 
 .alert-logger {
-
     display: inline-flex;
-
     align-items: center;
-
     padding: 3px 7px;
-
     border-radius: 6px;
-
     background: rgba(255, 255, 255, 0.75);
-
     color: #677489;
-
     font-size: 11px;
-
     font-weight: 600;
-
     white-space: nowrap;
 }
-
 
 /* 시간 */
 
 .alert-time {
-
     flex-shrink: 0;
-
     color: #8a96a8;
-
     font-size: 12px;
-
     font-weight: 500;
-
     white-space: nowrap;
 }
-
 
 /* =====================================================
    DESCRIPTION
 ===================================================== */
 
 .alert-description {
-
     display: flex;
-
     align-items: center;
-
     flex-wrap: wrap;
-
     gap: 4px;
-
     color: #5e6b7c;
-
     font-size: 13px;
-
     line-height: 1.55;
 }
 
-
 .alert-description strong {
-
     color: #253247;
-
     font-size: 14px;
-
     font-weight: 700;
 }
 
-
 .alert-divider {
-
     margin: 0 3px;
-
     color: #b1bac7;
 }
-
 
 /* =====================================================
    ARROW
 ===================================================== */
 
 .alert-item-arrow {
-
     display: flex;
-
     align-items: center;
-
     justify-content: center;
-
     font-size: 15px;
 }
-
 
 .alert-item.temperature .alert-item-arrow {
     color: #ff5967;
 }
 
-
 .alert-item.shock .alert-item-arrow {
     color: #ff9f1a;
 }
-
 
 /* =====================================================
    MOBILE
 ===================================================== */
 
 @media (max-width: 480px) {
-
     .alert-item {
-
         grid-template-columns: 38px minmax(0, 1fr) 16px;
-
         gap: 10px;
-
         padding: 14px 12px;
-
         min-height: 84px;
     }
 
-
     .alert-item-icon {
-
         width: 38px;
         height: 38px;
-
         font-size: 18px;
     }
-
 
     .alert-item-title {
         font-size: 14px;
     }
 
-
     .alert-description {
         font-size: 12px;
     }
 
-
     .alert-description strong {
         font-size: 13px;
     }
-
 
     .alert-time {
         font-size: 11px;
@@ -1533,21 +1246,13 @@ body {
 #shipmentMap {
     width: 100%;
     height: 300px;
-
     margin-top: 14px;
-
     border-radius: 14px;
-
     overflow: hidden;
-
     background: #eef2f6;
 }
 
-
-
-
 @media (max-width: 480px) {
-
     #shipmentMap {
         height: 260px;
     }
@@ -1563,7 +1268,6 @@ body {
 .map-alert-popup strong {
     display: block;
     margin-bottom: 4px;
-
     font-size: 14px;
     font-weight: 700;
 }
@@ -1575,35 +1279,26 @@ body {
 .kakao-location-marker {
     display: flex;
     flex-direction: column;
-
     align-items: center;
-
     cursor: pointer;
 }
 
 .shipment-map-wrapper {
     position: relative;
-
     width: 100%;
-
     border-radius: 14px;
-
     overflow: hidden;
-
     border: 1px solid #e2e7ee;
-
     background: #ffffff;
 
     box-shadow:
             0 2px 10px rgba(22, 35, 60, 0.06);
 }
 
-
 #shipmentMap {
     width: 100%;
     height: 330px;
 }
-
 
 /* =====================================================
    출발 / 도착
@@ -1612,26 +1307,18 @@ body {
 .kakao-location-marker {
     display: flex;
     flex-direction: column;
-
     align-items: center;
-
     cursor: pointer;
-
     transform: translateY(-3px);
 }
 
-
 .location-pin {
     position: relative;
-
     display: flex;
-
     align-items: center;
     justify-content: center;
-
     width: 34px;
     height: 34px;
-
     border: 3px solid #ffffff;
 
     border-radius:
@@ -1639,7 +1326,6 @@ body {
             50%
             50%
             4px;
-
     transform: rotate(-45deg);
 
     box-shadow:
@@ -1647,40 +1333,28 @@ body {
             rgba(0, 0, 0, 0.25);
 }
 
-
 .location-pin i {
     color: #ffffff;
-
     font-size: 17px;
-
     transform: rotate(45deg);
 }
-
 
 .kakao-location-marker.departure .location-pin {
     background: #1677ff;
 }
 
-
 .kakao-location-marker.destination .location-pin {
     background: #16a05b;
 }
 
-
 .location-label {
     margin-top: 5px;
-
     padding: 3px 8px;
-
     border-radius: 10px;
-
     background: rgba(255, 255, 255, 0.96);
-
     color: #344258;
-
     font-size: 10px;
     font-weight: 700;
-
     white-space: nowrap;
 
     box-shadow:
@@ -1690,24 +1364,17 @@ body {
 
 .location-label {
     margin-top: 3px;
-
     padding: 3px 8px;
-
     border-radius: 10px;
-
     background: #ffffff;
-
     color: #344258;
-
     font-size: 10px;
     font-weight: 700;
-
     white-space: nowrap;
 
     box-shadow:
             0 2px 6px rgba(0, 0, 0, 0.16);
 }
-
 
 /* =====================================================
    현재 위치
@@ -1715,47 +1382,33 @@ body {
 
 .kakao-current-marker {
     position: relative;
-
     display: flex;
     flex-direction: column;
-
     align-items: center;
-
     cursor: pointer;
 }
 
-
 .current-dot {
     position: relative;
-
     width: 17px;
     height: 17px;
-
     border: 4px solid #ffffff;
     border-radius: 50%;
-
     background: #1677ff;
 
     box-shadow:
             0 2px 8px rgba(0, 0, 0, 0.3);
-
     z-index: 2;
 }
 
-
 .current-dot::before {
     content: "";
-
     position: absolute;
-
     top: 50%;
     left: 50%;
-
     width: 30px;
     height: 30px;
-
     border-radius: 50%;
-
     background: rgba(22, 119, 255, 0.2);
 
     transform:
@@ -1766,14 +1419,11 @@ body {
             2s infinite;
 }
 
-
 @keyframes current-location-pulse {
-
     0% {
         transform:
                 translate(-50%, -50%)
                 scale(0.7);
-
         opacity: 0.9;
     }
 
@@ -1781,33 +1431,24 @@ body {
         transform:
                 translate(-50%, -50%)
                 scale(1.5);
-
         opacity: 0;
     }
 
 }
 
-
 .current-label {
     margin-top: 5px;
-
     padding: 3px 7px;
-
     border-radius: 9px;
-
     background: #1677ff;
-
     color: #ffffff;
-
     font-size: 9px;
     font-weight: 700;
-
     white-space: nowrap;
 
     box-shadow:
             0 2px 6px rgba(0, 0, 0, 0.18);
 }
-
 
 /* =====================================================
    ALERT
@@ -1815,26 +1456,21 @@ body {
 .kakao-alert-marker {
     width: 16px;
     height: 16px;
-
     border: 3px solid #ffffff;
     border-radius: 50%;
-
     cursor: pointer;
 
     box-shadow:
             0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-
 .kakao-alert-marker.temperature {
     background: #f04452;
 }
 
-
 .kakao-alert-marker.shock {
     background: #f59e0b;
 }
-
 
 /* =====================================================
    POPUP
@@ -1842,58 +1478,39 @@ body {
 
 .kakao-map-popup {
     min-width: 140px;
-
     padding: 10px 12px;
-
     border-radius: 9px;
-
     background: #ffffff;
-
     color: #24334a;
-
     font-size: 11px;
 
     box-shadow:
             0 4px 14px rgba(0, 0, 0, 0.22);
 }
 
-
 .kakao-map-popup strong {
     display: block;
-
     margin-bottom: 4px;
-
     font-size: 12px;
 }
 
-
 .kakao-map-popup .popup-text {
     color: #6c798b;
-
     line-height: 1.5;
 }
 
-
 .map-legend {
     position: absolute;
-
     left: 12px;
     bottom: 12px;
-
     z-index: 10;
-
     display: flex;
     flex-wrap: wrap;
-
     gap: 7px 10px;
-
     max-width: calc(100% - 24px);
-
     padding: 7px 9px;
-
     border: 1px solid rgba(220, 226, 234, 0.9);
     border-radius: 9px;
-
     background: rgba(255, 255, 255, 0.94);
 
     box-shadow:
@@ -1903,43 +1520,32 @@ body {
             blur(4px);
 }
 
-
 .map-legend > div {
     display: flex;
-
     align-items: center;
-
     gap: 4px;
-
     color: #5f6d80;
-
     font-size: 9px;
     font-weight: 600;
 }
 
-
 .legend-dot {
     width: 8px;
     height: 8px;
-
     border-radius: 50%;
 }
-
 
 .legend-dot.departure {
     background: #1677ff;
 }
 
-
 .legend-dot.destination {
     background: #16a05b;
 }
 
-
 .legend-dot.temperature {
     background: #f04452;
 }
-
 
 .legend-dot.shock {
     background: #f59e0b;
@@ -1950,84 +1556,53 @@ body {
 =================================== */
 
 .assignment-info {
-
     display: grid;
     grid-template-columns: 1fr 1fr;
-
     gap: 10px;
-
     margin-top: 14px;
 }
 
-
 .assignment-item {
-
     display: flex;
     align-items: center;
-
     min-width: 0;
-
     padding: 13px 12px;
-
     border: 1px solid #e5eaf1;
     border-radius: 11px;
-
     background: #f8fafc;
 }
 
-
 .assignment-icon {
-
     width: 34px;
     height: 34px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     flex-shrink: 0;
-
     margin-right: 10px;
-
     border-radius: 9px;
-
     background: #eaf3ff;
-
     color: #287cff;
-
     font-size: 16px;
 }
 
-
 .assignment-content {
-
     min-width: 0;
 }
 
-
 .assignment-content span {
-
     display: block;
-
     margin-bottom: 4px;
-
     color: #8b98aa;
-
     font-size: 11px;
 }
 
-
 .assignment-content strong {
-
     display: block;
-
     overflow: hidden;
-
     color: #25344b;
-
     font-size: 13px;
     font-weight: 750;
-
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -2037,76 +1612,50 @@ body {
 =================================== */
 
 .shipment-actions {
-
     display: grid;
     grid-template-columns: 1fr 1fr;
-
     gap: 10px;
-
     margin-top: 14px;
 }
 
-
 .shipment-actions form {
-
     width: 100%;
     margin: 0;
 }
 
-
 .shipment-edit-button,
 .shipment-delete-button {
-
     width: 100%;
     height: 42px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     gap: 6px;
-
     padding: 0;
-
     border-radius: 10px;
-
     font-size: 13px;
     font-weight: 700;
-
     text-decoration: none;
-
     cursor: pointer;
 }
 
-
 .shipment-edit-button {
-
     border: 1px solid #bcd3f5;
-
     background: #ffffff;
-
     color: #2878e8;
 }
 
-
 .shipment-delete-button {
-
     border: 1px solid #ffcaca;
-
     background: #fff7f7;
-
     color: #ed4b4b;
 }
 
-
 .shipment-edit-button:hover {
-
     background: #f3f7ff;
 }
 
-
 .shipment-delete-button:hover {
-
     background: #fff0f0;
 }
 
@@ -2114,35 +1663,32 @@ body {
     margin-top: 14px;
 }
 
-
 .report-button {
-
     width: 100%;
     height: 44px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     gap: 7px;
-
     border-radius: 10px;
-
     background: #173f77;
-
     color: #ffffff;
-
     font-size: 13px;
     font-weight: 700;
-
     text-decoration: none;
 }
-
 
 .report-button:hover,
 .report-button:visited,
 .report-button:active {
-
     color: #ffffff;
     text-decoration: none;
+}
+
+.shipment-error {
+    padding: 12px;
+    margin-bottom: 12px;
+    color: #b42318;
+    background: #fff4f4;
+    border-radius: 8px;
 }

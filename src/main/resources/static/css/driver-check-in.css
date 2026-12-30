@@ -1,17 +1,9 @@
-* {
-    box-sizing: border-box;
-}
-
-
 html,
 body {
-
     margin: 0;
     padding: 0;
-
-    background: #f4f7fb;
-
-    color: #16233c;
+    background: var(--surface-light);
+    color: var(--text-dark);
 
     font-family:
             -apple-system,
@@ -21,352 +13,195 @@ body {
             sans-serif;
 }
 
-
 /* HEADER */
-
-.top-header {
-
-    height: 60px;
-
-    display: flex;
-    align-items: center;
-
-    padding: 0 16px;
-
-    background: #112a40;
-
-    color: white;
-}
-
-
-.brand {
-
-    display: flex;
-    align-items: center;
-
-    gap: 8px;
-}
-
-
-.brand-icon {
-
-    width: 25px;
-    height: 25px;
-}
-
-
-.brand-icon svg {
-
-    width: 100%;
-    height: 100%;
-}
-
-
-.brand-text {
-
-    display: flex;
-    gap: 5px;
-
-    font-size: 16px;
-    font-weight: 800;
-}
-
-
-.brand-text strong {
-
-    color: #3393ff;
-}
-
 
 /* PAGE */
 
 .page-container {
-
     width: 100%;
     max-width: 520px;
-
     margin: 0 auto;
-
     padding: 12px 10px 40px;
 }
-
 
 /* INTRO */
 
 .intro-card {
-
     display: flex;
     align-items: center;
-
     gap: 13px;
-
     padding: 20px 18px;
-
     margin-bottom: 14px;
-
     background: white;
-
     border-radius: 15px;
 }
 
-
 .intro-icon {
-
     width: 44px;
     height: 44px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     flex-shrink: 0;
-
     padding: 10px;
-
     border-radius: 12px;
-
     background: #eef5ff;
-
     color: #277dff;
 }
 
-
 .intro-icon svg {
-
     width: 100%;
     height: 100%;
 }
 
-
 .intro-card h1 {
-
     margin: 0;
-
     font-size: 20px;
     font-weight: 850;
 }
 
-
 .intro-card p {
-
     margin: 5px 0 0;
-
     color: #8491a3;
-
     font-size: 12px;
     line-height: 1.5;
 }
-
 
 /* CARDS */
 
 .shipment-card,
 .driver-card {
-
     padding: 19px 16px;
-
     margin-bottom: 14px;
-
     border: 1px solid #e1e7ef;
     border-radius: 15px;
-
     background: white;
 }
 
-
 .card-title {
-
     margin-bottom: 18px;
-
     font-size: 17px;
     font-weight: 850;
 }
 
-
 .shipment-number {
-
     color: #77869b;
-
     font-size: 13px;
 }
 
-
 .shipment-number strong {
-
     color: #17233b;
 }
 
-
 .cargo-name {
-
     margin-top: 7px;
-
     color: #17233b;
-
     font-size: 20px;
     font-weight: 850;
 }
 
-
 /* ROUTE */
 
 .route-box {
-
     display: grid;
 
     grid-template-columns:
         1fr
         30px
         1fr;
-
     align-items: center;
-
     gap: 6px;
-
     margin: 20px 0;
-
     padding: 15px 13px;
-
     border-radius: 12px;
-
     background: #f7f9fc;
 }
 
-
 .route-place {
-
     min-width: 0;
 }
 
-
 .route-place.destination {
-
     text-align: right;
 }
 
-
 .route-label {
-
     display: block;
-
     margin-bottom: 5px;
-
     color: #8694a6;
-
     font-size: 10px;
 }
 
-
 .route-place strong {
-
     display: block;
-
     overflow: hidden;
-
     color: #17233b;
-
     font-size: 13px;
     font-weight: 750;
-
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-
 .route-arrow {
-
     text-align: center;
-
     color: #3380ed;
-
     font-size: 19px;
 }
-
 
 /* META */
 
 .shipment-meta {
-
     display: flex;
     justify-content: space-between;
-
     padding: 10px 0;
-
     border-top: 1px solid #eef1f5;
-
     font-size: 12px;
 }
 
-
 .shipment-meta span {
-
     color: #8c98a9;
 }
 
-
 .shipment-meta strong {
-
     color: #344258;
-
     font-weight: 700;
 }
-
 
 /* FORM */
 
 .field-group {
-
     margin-bottom: 18px;
 }
 
-
 .field-group:last-child {
-
     margin-bottom: 0;
 }
 
-
 .field-group label {
-
     display: block;
-
     margin-bottom: 8px;
-
     color: #55647b;
-
     font-size: 13px;
     font-weight: 700;
 }
 
-
 .field-group input {
-
     width: 100%;
     height: 50px;
-
     padding: 0 14px;
-
     border: 1px solid #d9e1eb;
     border-radius: 10px;
-
     background: white;
-
     color: #17233b;
-
     font-size: 15px;
 }
 
-
 .field-group input::placeholder {
-
     color: #aab4c2;
 }
 
-
 .field-group input:focus {
-
     outline: none;
-
     border-color: #3380ff;
 
     box-shadow:
@@ -374,38 +209,26 @@ body {
             rgba(51, 128, 255, 0.08);
 }
 
-
 /* NOTICE */
 
 .notice {
-
     margin: 4px 5px 15px;
-
     color: #8b98aa;
-
     font-size: 11px;
-
     line-height: 1.6;
 }
-
 
 /* BUTTON */
 
 .submit-button {
-
     width: 100%;
     height: 52px;
-
     border: none;
     border-radius: 11px;
-
     background: #2177f5;
-
     color: white;
-
     font-size: 15px;
     font-weight: 800;
-
     cursor: pointer;
 
     box-shadow:
@@ -413,83 +236,55 @@ body {
             rgba(33, 119, 245, 0.18);
 }
 
-
 .submit-button:hover {
-
     background: #1269e8;
 }
-
 
 /* ERROR */
 
 .error-card {
-
     margin-top: 40px;
-
     padding: 35px 22px;
-
     border-radius: 15px;
-
     background: white;
-
     text-align: center;
 }
 
-
 .error-icon {
-
     width: 48px;
     height: 48px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     margin: 0 auto 17px;
-
     border-radius: 50%;
-
     background: #fff2f2;
-
     color: #f04444;
-
     font-size: 22px;
     font-weight: 850;
 }
 
-
 .error-card h1 {
-
     margin: 0;
-
     font-size: 19px;
 }
 
-
 .error-card p {
-
     margin: 10px 0 0;
-
     color: #77869b;
-
     font-size: 13px;
     line-height: 1.5;
 }
 
-
 .error-card .error-help {
-
     color: #9ca6b4;
-
     font-size: 11px;
 }
 
 .confirm-modal {
     position: fixed;
     inset: 0;
-
     z-index: 1000;
-
     display: none;
 }
 
@@ -497,160 +292,114 @@ body {
     display: block;
 }
 
-
 .confirm-modal-backdrop {
     position: absolute;
     inset: 0;
-
     background: rgba(13, 28, 45, 0.48);
-
     backdrop-filter: blur(2px);
 }
 
-
 .confirm-modal-sheet {
     position: absolute;
-
     left: 0;
     right: 0;
     bottom: 0;
-
     padding: 22px 18px 20px;
-
     background: #ffffff;
-
     border-radius: 22px 22px 0 0;
 
     box-shadow:
             0 -8px 30px rgba(20, 45, 75, 0.15);
 }
 
-
 .confirm-icon {
     width: 44px;
     height: 44px;
-
     margin: 0 auto 10px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 14px;
-
     background: #edf5ff;
     color: #2f80ed;
-
     font-size: 21px;
 }
 
-
 .confirm-modal-sheet h2 {
     margin: 0;
-
     text-align: center;
-
     color: #142c47;
-
     font-size: 18px;
     font-weight: 800;
 }
 
-
 .confirm-description {
     margin: 5px 0 18px;
-
     text-align: center;
-
     color: #8291a3;
-
     font-size: 11px;
 }
 
-
 .confirm-info {
     overflow: hidden;
-
     border: 1px solid #e5eaf0;
     border-radius: 14px;
-
     background: #f8fafc;
 }
 
-
 .confirm-row {
     min-height: 43px;
-
     padding: 0 13px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 15px;
-
     border-bottom: 1px solid #e9edf2;
 }
-
 
 .confirm-row:last-child {
     border-bottom: 0;
 }
 
-
 .confirm-row span {
     flex-shrink: 0;
-
     color: #8291a3;
-
     font-size: 11px;
 }
 
-
 .confirm-row strong {
     text-align: right;
-
     color: #17304f;
-
     font-size: 12px;
     font-weight: 750;
 }
-
 
 .confirm-actions {
     display: grid;
     grid-template-columns: 1fr 1.4fr;
     gap: 8px;
-
     margin-top: 14px;
 }
-
 
 .cancel-button,
 .confirm-button {
     height: 46px;
-
     border-radius: 12px;
-
     font-size: 13px;
     font-weight: 750;
 }
 
-
 .cancel-button {
     border: 1px solid #d8e0e8;
-
     background: #ffffff;
     color: #52667a;
 }
 
-
 .confirm-button {
     border: 0;
-
     background: #173a63;
     color: #ffffff;
 }
-
 
 body.modal-open {
     overflow: hidden;
@@ -660,93 +409,68 @@ body.modal-open {
     margin-top: 14px;
 }
 
-
 .section-title {
     margin-bottom: 7px;
-
     color: #17304f;
-
     font-size: 13px;
     font-weight: 800;
 }
 
-
 .shipment-candidate-card {
     width: 100%;
-
     margin-bottom: 7px;
     padding: 12px;
-
     display: block;
-
     border: 1px solid #e1e7ed;
     border-radius: 14px;
-
     background: #ffffff;
-
     text-align: left;
 
     box-shadow:
             0 3px 10px rgba(20, 45, 75, 0.05);
 }
 
-
 .shipment-candidate-card:active {
     background: #f5f9fd;
-
     transform: scale(0.99);
 }
-
 
 .candidate-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     color: #17304f;
 }
-
 
 .candidate-top strong {
     font-size: 14px;
     font-weight: 800;
 }
 
-
 .candidate-route {
     margin-top: 6px;
-
     display: flex;
     align-items: center;
     gap: 5px;
-
     color: #75879a;
-
     font-size: 11px;
 }
-
 
 .candidate-bottom {
     margin-top: 9px;
     padding-top: 7px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     border-top: 1px solid #edf0f3;
-
     color: #8a99aa;
-
     font-size: 10px;
 }
 
 .shipment-modal {
     position: fixed;
     inset: 0;
-
     display: none;
-
     z-index: 1000;
 }
 
@@ -757,27 +481,19 @@ body.modal-open {
 .shipment-modal-backdrop {
     position: absolute;
     inset: 0;
-
     background: rgba(12, 27, 44, 0.52);
-
     backdrop-filter: blur(2px);
 }
 
 .shipment-modal-sheet {
     position: absolute;
-
     left: 0;
     right: 0;
     bottom: 0;
-
     max-height: 82vh;
-
     overflow-y: auto;
-
     padding: 10px 16px 20px;
-
     background: #ffffff;
-
     border-radius: 22px 22px 0 0;
 
     box-shadow:
@@ -787,11 +503,8 @@ body.modal-open {
 .modal-handle {
     width: 36px;
     height: 4px;
-
     margin: 0 auto 14px;
-
     border-radius: 999px;
-
     background: #d7dee6;
 }
 
@@ -799,24 +512,19 @@ body.modal-open {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-
     margin-bottom: 12px;
 }
 
 .modal-header h2 {
     margin: 0;
-
     color: #17304f;
-
     font-size: 17px;
     font-weight: 800;
 }
 
 .modal-header p {
     margin: 3px 0 0;
-
     color: #8a99aa;
-
     font-size: 10px;
 }
 
@@ -827,14 +535,10 @@ body.modal-open {
 .modal-close {
     width: 30px;
     height: 30px;
-
     padding: 0;
     border: 0;
-
     background: transparent;
-
     color: #7b8a9c;
-
     font-size: 24px;
 }
 
@@ -846,14 +550,10 @@ body.modal-open {
 
 .shipment-select-item {
     width: 100%;
-
     padding: 13px;
-
     border: 1px solid #e1e7ed;
     border-radius: 14px;
-
     background: #ffffff;
-
     text-align: left;
 }
 
@@ -866,9 +566,7 @@ body.modal-open {
     display: flex;
     align-items: center;
     gap: 6px;
-
     margin-bottom: 10px;
-
     color: #173a63;
 }
 
@@ -883,13 +581,10 @@ body.modal-open {
 
 .select-item-route {
     padding: 10px;
-
     display: grid;
     grid-template-columns: 1fr 24px 1fr;
     align-items: center;
-
     border-radius: 10px;
-
     background: #f6f8fb;
 }
 
@@ -899,43 +594,32 @@ body.modal-open {
 
 .select-item-route small {
     display: block;
-
     margin-bottom: 2px;
-
     color: #97a4b2;
-
     font-size: 8px;
 }
 
 .select-item-route strong {
     display: block;
-
     overflow: hidden;
-
     color: #263e58;
-
     font-size: 11px;
     font-weight: 750;
-
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .select-item-route > i {
     text-align: center;
-
     color: #99a6b4;
 }
 
 .select-item-footer {
     margin-top: 9px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     color: #718397;
-
     font-size: 10px;
 }
 

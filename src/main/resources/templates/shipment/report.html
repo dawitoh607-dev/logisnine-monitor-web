@@ -4,45 +4,23 @@
 
 <head>
 
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/common :: baseHead('width=device-width, initial-scale=1.0')}"></th:block>
 
     <title>LOGIS NINE - 운송 리포트</title>
 
-
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+    <link th:replace="~{fragments/common :: icons}">
 
     <link rel="stylesheet"
           th:href="@{/css/shipment-report.css}">
+    <link rel="stylesheet" th:href="@{/css/shipment-report-print.css}">
 
 </head>
 
-
 <body>
 
-
-<header class="header">
-
-    <div class="logo">
-
-        <i class="bi bi-truck"></i>
-
-        <span>
-            LOGIS <strong>NINE</strong>
-        </span>
-
-    </div>
-
-</header>
-
-
+<header th:replace="~{fragments/common :: header(false)}"></header>
 
 <main class="report-container">
-
 
     <!-- 상단 버튼 -->
 
@@ -56,7 +34,6 @@
 
         </a>
 
-
         <button type="button"
                 class="print-button"
                 onclick="window.print()">
@@ -67,8 +44,6 @@
         </button>
 
     </div>
-
-
 
     <!-- =====================================================
          리포트 HEADER
@@ -86,7 +61,6 @@
                 운송 완료 리포트
             </h1>
 
-
             <div class="report-number">
 
                 운송 #
@@ -99,14 +73,11 @@
 
         </div>
 
-
         <span class="completed-badge">
             운송 완료
         </span>
 
     </section>
-
-
 
     <!-- =====================================================
          ROUTE
@@ -128,7 +99,6 @@
 
             </div>
 
-
             <div class="route-line">
 
                 <span></span>
@@ -138,7 +108,6 @@
                 <span></span>
 
             </div>
-
 
             <div class="route-point destination">
 
@@ -154,15 +123,12 @@
 
         </div>
 
-
         <div class="cargo-name"
              th:text="${report.shipment.cargoName}">
             냉동식품
         </div>
 
     </section>
-
-
 
     <!-- =====================================================
          기본 정보
@@ -175,9 +141,7 @@
             운송 정보
         </h2>
 
-
         <div class="info-grid">
-
 
             <div class="info-item">
 
@@ -191,7 +155,6 @@
 
             </div>
 
-
             <div class="info-item">
 
                 <span>
@@ -203,7 +166,6 @@
                 </strong>
 
             </div>
-
 
             <div class="info-item">
 
@@ -217,7 +179,6 @@
 
             </div>
 
-
             <div class="info-item">
 
                 <span>
@@ -229,7 +190,6 @@
                 </strong>
 
             </div>
-
 
             <div class="info-item wide">
 
@@ -245,7 +205,6 @@
 
             </div>
 
-
             <div class="info-item wide">
 
                 <span>
@@ -260,7 +219,6 @@
 
             </div>
 
-
             <div class="info-item wide">
 
                 <span>
@@ -272,7 +230,6 @@
                 </strong>
 
             </div>
-
 
             <div class="info-item wide">
 
@@ -302,8 +259,6 @@
 
     </section>
 
-
-
     <!-- =====================================================
          센서 결과
     ====================================================== -->
@@ -315,9 +270,7 @@
             운송 환경 요약
         </h2>
 
-
         <div class="metric-grid">
-
 
             <div class="metric">
 
@@ -333,7 +286,6 @@
 
             </div>
 
-
             <div class="metric">
 
                 <span>
@@ -348,7 +300,6 @@
 
             </div>
 
-
             <div class="metric">
 
                 <span>
@@ -362,7 +313,6 @@
                 </strong>
 
             </div>
-
 
             <div class="metric">
 
@@ -380,10 +330,7 @@
 
         </div>
 
-
-
         <div class="event-summary">
-
 
             <div class="event-item temperature">
 
@@ -397,7 +344,6 @@
 
             </div>
 
-
             <div class="event-item shock">
 
                 <span>
@@ -409,7 +355,6 @@
                 </strong>
 
             </div>
-
 
             <div class="event-item">
 
@@ -442,7 +387,6 @@
                 온도 / 습도 추이
             </h2>
 
-
             <select id="reportLoggerSelect">
 
                 <option th:each="reading : ${report.shipment.latestReadings}"
@@ -455,7 +399,6 @@
 
         </div>
 
-
         <div class="report-chart-wrapper">
 
             <canvas id="reportTemperatureChart"
@@ -467,7 +410,6 @@
 
     </section>
 
-
     <!-- =====================================================
          MAP
     ====================================================== -->
@@ -478,7 +420,6 @@
             <i class="bi bi-geo-alt-fill"></i>
             운행 경로
         </h2>
-
 
         <div id="reportMap"
 
@@ -496,8 +437,6 @@
 
     </section>
 
-
-
     <!-- =====================================================
          ALERT HISTORY
     ====================================================== -->
@@ -509,7 +448,6 @@
             이상 발생 이력
         </h2>
 
-
         <div class="empty-alert"
              th:if="${report.shipment.alerts == null
                     or #lists.isEmpty(report.shipment.alerts)}">
@@ -520,12 +458,9 @@
 
         </div>
 
-
-
         <div class="alert-table-wrapper"
              th:if="${report.shipment.alerts != null
                     and !#lists.isEmpty(report.shipment.alerts)}">
-
 
             <table class="alert-table">
 
@@ -557,9 +492,7 @@
 
                 </thead>
 
-
                 <tbody>
-
 
                 <tr th:each="alert : ${report.shipment.alerts}">
 
@@ -569,10 +502,8 @@
                         )}">
                     </td>
 
-
                     <td th:text="${alert.loggerId}">
                     </td>
-
 
                     <td>
 
@@ -590,7 +521,6 @@
 
                     </td>
 
-
                     <td>
 
                         <span th:text="${alert.extremeValue}">
@@ -605,7 +535,6 @@
                         </span>
 
                     </td>
-
 
                     <td>
 
@@ -624,7 +553,6 @@
 
                 </tr>
 
-
                 </tbody>
 
             </table>
@@ -633,24 +561,18 @@
 
     </section>
 
-
-
     <div class="report-footer">
 
         LOGIS NINE · IoT Logistics Monitoring Report
 
     </div>
 
-
 </main>
-
 
 <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=e5f142083f04eaf08c8f4a10ec29a330">
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js">
-</script>
+<script th:replace="~{fragments/common :: chart}"></script>
 
-<script th:src="@{/js/shipment-report.js}"></script>
-
+<script type="module" th:src="@{/js/shipment-report.js}"></script>
 </body>
 </html>

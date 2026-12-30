@@ -4,11 +4,7 @@
 
 <head>
 
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width,
-                   initial-scale=1.0">
+    <th:block th:replace="~{fragments/common :: baseHead('width=device-width, initial-scale=1.0')}"></th:block>
 
     <title>운송기사 정보 입력</title>
 
@@ -18,7 +14,6 @@
 </head>
 
 <body>
-
 
 <header class="top-header">
 
@@ -46,7 +41,6 @@
 
         </div>
 
-
         <div class="brand-text">
 
             <span>
@@ -63,7 +57,6 @@
 
 </header>
 
-
 <main class="page-container">
 
     <section class="intro-card">
@@ -79,7 +72,6 @@
         </div>
 
     </section>
-
 
     <section class="shipment-card">
 
@@ -101,7 +93,6 @@
 
     </section>
 
-
     <form th:action="@{/driver/check-in/search}"
           th:object="${driverForm}"
           method="post">
@@ -109,13 +100,11 @@
         <input type="hidden"
                th:field="*{gatewayId}">
 
-
         <section class="driver-card">
 
             <div class="card-title">
                 차량 확인
             </div>
-
 
             <div class="field-group">
 
@@ -131,7 +120,6 @@
 
             </div>
 
-
             <div class="field-group">
 
                 <label for="driverName">
@@ -144,7 +132,6 @@
                        required>
 
             </div>
-
 
             <div class="field-group">
 
@@ -161,12 +148,10 @@
 
         </section>
 
-
         <div class="notice">
             차량번호를 기준으로 등록된 운송건과
             현재 Gateway를 연결합니다.
         </div>
-
 
         <button type="submit"
                 class="submit-button">
@@ -215,7 +200,6 @@
 
                 </div>
 
-
                 <div class="shipment-select-list">
 
                     <button type="button"
@@ -251,7 +235,6 @@
 
                         </div>
 
-
                         <div class="select-item-route">
 
                             <div>
@@ -271,7 +254,6 @@
                             </div>
 
                         </div>
-
 
                         <div class="select-item-footer">
 
@@ -293,7 +275,6 @@
 
             </div>
 
-
             <!-- =========================
                  STEP 2 : 최종 확인
             ========================== -->
@@ -313,7 +294,6 @@
                 <p class="confirm-description">
                     연결할 운송 정보를 다시 확인해 주세요.
                 </p>
-
 
                 <div class="confirm-info">
 
@@ -352,7 +332,6 @@
 
                 </div>
 
-
                 <form th:action="@{/driver/check-in/confirm}"
                       method="post">
 
@@ -375,7 +354,6 @@
                     <input type="hidden"
                            name="driverPhone"
                            th:value="${driverForm.driverPhone}">
-
 
                     <div class="confirm-actions">
 
@@ -407,13 +385,11 @@
              onclick="closeShipmentConfirm()">
         </div>
 
-
         <div class="confirm-modal-sheet">
 
             <div class="confirm-icon">
                 <i class="bi bi-truck"></i>
             </div>
-
 
             <h2>
                 이 운송을 선택하시겠습니까?
@@ -422,7 +398,6 @@
             <p class="confirm-description">
                 선택한 운송 정보를 다시 확인해 주세요.
             </p>
-
 
             <div class="confirm-info">
 
@@ -436,7 +411,6 @@
 
                 </div>
 
-
                 <div class="confirm-row">
 
                     <span>품목</span>
@@ -446,7 +420,6 @@
                     </strong>
 
                 </div>
-
 
                 <div class="confirm-row">
 
@@ -458,7 +431,6 @@
 
                 </div>
 
-
                 <div class="confirm-row">
 
                     <span>도착지</span>
@@ -468,7 +440,6 @@
                     </strong>
 
                 </div>
-
 
                 <div class="confirm-row">
 
@@ -481,7 +452,6 @@
                 </div>
 
             </div>
-
 
             <form th:action="@{/driver/check-in/confirm}"
                   method="post"
@@ -507,7 +477,6 @@
                        name="driverPhone"
                        th:value="${driverForm.driverPhone}">
 
-
                 <div class="confirm-actions">
 
                     <button type="button"
@@ -517,7 +486,6 @@
                         취소
 
                     </button>
-
 
                     <button type="submit"
                             class="confirm-button">

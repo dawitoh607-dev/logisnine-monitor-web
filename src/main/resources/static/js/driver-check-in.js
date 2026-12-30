@@ -1,3 +1,4 @@
+// 기사 확인 화면에서 선택한 운송 정보를 확인 창과 제출 폼에 함께 반영한다.
 function selectShipment(button) {
 
     const shipmentId =
@@ -18,11 +19,9 @@ function selectShipment(button) {
     const plannedAt =
         button.dataset.plannedAt;
 
-
     document.getElementById(
         "confirmShipmentId"
     ).value = shipmentId;
-
 
     document.getElementById(
         "confirmVehicleNumber"
@@ -43,7 +42,6 @@ function selectShipment(button) {
     document.getElementById(
         "confirmPlannedAt"
     ).textContent = formatPlannedAt(plannedAt);
-
 
     document.getElementById(
         "shipmentSelectStep"
@@ -80,12 +78,10 @@ function closeShipmentConfirm() {
         "shipmentConfirmModal"
     ).classList.remove("open");
 
-
     document.body.classList.remove(
         "modal-open"
     );
 }
-
 
 function formatPlannedAt(value) {
 

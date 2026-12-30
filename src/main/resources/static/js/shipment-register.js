@@ -1,189 +1,73 @@
-const places = new kakao.maps.services.Places();
+import {escapeHtml, toNumber} from "./common/format.js";
 
+const service = typeof kakao !== "undefined" && kakao.maps?.services?.Places
+    ? new kakao.maps.services.Places() : null;
+const requestVersions = {departure: 0, destination: 0};
 
-function searchDeparture() {
-
-    const keyword = document
-        .getElementById("departureKeyword")
-        .value
-        .trim();
-
+// 출발지와 도착지 검색 결과가 서로 섞이지 않도록 요청 순서를 따로 기록한다.
+function searchLocation(type, label) {
+    const keyword = document.getElementById(type + "Keyword").value.trim();
     if (!keyword) {
-        alert("출발지를 입력해 주세요.");
+        alert(label + "를 입력해 주세요.");
         return;
     }
-
-    places.keywordSearch(keyword, function (data, status) {
-
+    if (!service) {
+        alert("장소 검색 서비스를 불러오지 못했습니다.");
+        return;
+    }
+    const version = ++requestVersions[type];
+    service.keywordSearch(keyword, (data, status) => {
+        if (version !== requestVersions[type]) return;
         if (status === kakao.maps.services.Status.OK) {
-
-            renderPlaceResults(data, "departureResults", selectDeparture);
-
-            return;
+            renderPlaceResults(type, data);
+        } else {
+            document.getElementById(type + "Results").replaceChildren();
+            alert("검색 결과가 없습니다.");
         }
-
-        alert("검색 결과가 없습니다.");
     });
 }
 
-
-function searchDestination() {
-
-    const keyword = document
-        .getElementById("destinationKeyword")
-        .value
-        .trim();
-
-    if (!keyword) {
-        alert("도착지를 입력해 주세요.");
-        return;
-    }
-
-    places.keywordSearch(keyword, function (data, status) {
-
-        if (status === kakao.maps.services.Status.OK) {
-
-            renderPlaceResults(data, "destinationResults", selectDestination);
-
-            return;
-        }
-
-        alert("검색 결과가 없습니다.");
-    });
-}
-
-
-function renderPlaceResults(places, containerId, selectCallback) {
-
-    const container = document.getElementById(containerId);
-
-    container.innerHTML = "";
-
-
-    places.slice(0, 5).forEach(function (place) {
-
+function renderPlaceResults(type, places) {
+    const container = document.getElementById(type + "Results");
+    container.replaceChildren();
+    places.slice(0, 5).forEach(place => {
         const item = document.createElement("div");
-
         item.className = "place-result-item";
-
-
-        const address = place.road_address_name || place.address_name || "";
-
-
         item.innerHTML = `
-            <div class="place-name">
-                ${escapeHtml(place.place_name)}
-            </div>
-
-            <div class="place-address">
-                ${escapeHtml(address)}
-            </div>
+            <div class="place-name">${escapeHtml(place.place_name)}</div>
+            <div class="place-address">${escapeHtml(place.road_address_name || place.address_name || "")}</div>
         `;
-
-
-        item.addEventListener("click", function () {
-
-            selectCallback(place);
-
-            container.innerHTML = "";
+        item.addEventListener("click", () => {
+            selectLocation(type, place);
+            container.replaceChildren();
         });
-
-
         container.appendChild(item);
     });
 }
 
-
-function selectDeparture(place) {
-
-    document.getElementById("departureLocation").value = place.place_name;
-
-
-    document.getElementById("departureLatitude").value = place.y;
-
-
-    document.getElementById("departureLongitude").value = place.x;
-
-
-    const selected = document.getElementById("selectedDeparture");
-
-
+function selectLocation(type, place) {
+    document.getElementById(type + "Location").value = place.place_name;
+    document.getElementById(type + "Latitude").value = place.y;
+    document.getElementById(type + "Longitude").value = place.x;
+    const selected = document.getElementById("selected" + type[0].toUpperCase() + type.slice(1));
     selected.innerHTML = `
         <strong>${escapeHtml(place.place_name)}</strong>
-        <span>
-            ${escapeHtml(place.road_address_name || place.address_name || "")}
-        </span>
+        <span>${escapeHtml(place.road_address_name || place.address_name || "")}</span>
     `;
-
-
     selected.style.display = "block";
 }
 
+document.getElementById("searchDepartureButton")?.addEventListener("click", () => searchLocation("departure", "출발지"));
+document.getElementById("searchDestinationButton")?.addEventListener("click", () => searchLocation("destination", "도착지"));
 
-function selectDestination(place) {
-
-    document.getElementById("destinationLocation").value = place.place_name;
-
-
-    document.getElementById("destinationLatitude").value = place.y;
-
-
-    document.getElementById("destinationLongitude").value = place.x;
-
-
-    const selected = document.getElementById("selectedDestination");
-
-
-    selected.innerHTML = `
-        <strong>${escapeHtml(place.place_name)}</strong>
-        <span>
-            ${escapeHtml(place.road_address_name || place.address_name || "")}
-        </span>
-    `;
-
-
-    selected.style.display = "block";
-}
-
-
-document
-    .getElementById("shipmentRegisterForm")
-    .addEventListener("submit", function (event) {
-
-        const departureLatitude = document.getElementById("departureLatitude").value;
-
-        const destinationLatitude = document.getElementById("destinationLatitude").value;
-
-
-        if (!departureLatitude) {
-
+document.getElementById("shipmentRegisterForm")?.addEventListener("submit", event => {
+    for (const [type, label] of [["departure", "출발지"], ["destination", "도착지"]]) {
+        const lat = toNumber(document.getElementById(type + "Latitude").value);
+        const lng = toNumber(document.getElementById(type + "Longitude").value);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
             event.preventDefault();
-
-            alert("출발지를 검색하여 선택해 주세요.");
-
+            alert(label + "를 검색하여 선택해 주세요.");
             return;
         }
-
-
-        if (!destinationLatitude) {
-
-            event.preventDefault();
-
-            alert("도착지를 검색하여 선택해 주세요.");
-        }
-    });
-
-
-function escapeHtml(value) {
-
-    if (!value) {
-        return "";
     }
-
-    return value
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll("\"", "&quot;")
-        .replaceAll("'", "&#039;");
-}
+});

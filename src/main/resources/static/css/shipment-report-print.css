@@ -1,0 +1,22 @@
+@media print {
+    body {
+        background: white;
+    }
+
+    .header,
+    .report-toolbar {
+        display: none;
+    }
+
+    .report-container {
+        max-width: none;
+        padding: 0;
+    }
+
+    .report-card,
+    .report-header {
+        break-inside: avoid;
+        box-shadow: none;
+    }
+
+}

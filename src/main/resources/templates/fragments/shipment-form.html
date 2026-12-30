@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="vehicleField(showHelp)" class="field-group">
+
+                <label for="vehicleNumber">
+                    차량번호
+                </label>
+
+                <input type="text"
+                       id="vehicleNumber"
+                       th:field="*{vehicleNumber}"
+                       placeholder="예: 12가3456"
+                       required>
+
+                <div class="field-help" th:if="${showHelp}">
+                    Gateway 연결 시 차량번호를 기준으로 운송건을 확인합니다.
+                </div>
+
+            </div>
+</body>
+</html>

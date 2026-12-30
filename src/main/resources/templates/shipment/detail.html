@@ -3,23 +3,19 @@
       xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/common :: baseHead('width=device-width, initial-scale=1.0')}"></th:block>
 
     <title>LOGIS NINE - 운송 상세</title>
 
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link th:replace="~{fragments/common :: icons}">
 
     <!-- CSS -->
     <link rel="stylesheet"
           th:href="@{/css/shipment-detail.css}">
 
     <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:replace="~{fragments/common :: chart}"></script>
 
     <script type="text/javascript"
             src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=e5f142083f04eaf08c8f4a10ec29a330">
@@ -27,37 +23,22 @@
 
 </head>
 
-
 <body>
-
 
 <!-- =====================================================
      HEADER
 ====================================================== -->
 
-<header class="header">
-
-    <div class="logo">
-        <i class="bi bi-truck"></i>
-        <span>LOGIS <strong>NINE</strong></span>
-    </div>
-
-    <button class="menu-button">
-        <i class="bi bi-list"></i>
-    </button>
-
-</header>
-
+<header th:replace="~{fragments/common :: header(true)}"></header>
 
 <main class="container" th:data-shipment-id="${shipment.shipmentId}" th:data-shipment-status="${shipment.status}">
-
+    <div class="shipment-error" th:if="${shipmentError}" th:text="${shipmentError}" role="alert"></div>
 
     <!-- =====================================================
          운송 기본정보
     ====================================================== -->
 
     <section class="shipment-summary">
-
 
         <div class="page-title-row">
 
@@ -80,7 +61,6 @@
 
         </div>
 
-
         <div class="shipment-id">
             운송 #
             <span th:text="${shipment.shipmentId}">
@@ -88,12 +68,10 @@
             </span>
         </div>
 
-
         <div class="cargo-name"
              th:text="${shipment.cargoName}">
             냉동식품 운송
         </div>
-
 
         <div class="route-title">
 
@@ -109,11 +87,9 @@
 
         </div>
 
-
         <div class="shipment-time">
 
             <i class="bi bi-truck"></i>
-
 
             <!-- READY -->
             <div th:if="${shipment.status == 'READY'}">
@@ -132,7 +108,6 @@
                 </strong>
 
             </div>
-
 
             <!-- IN_PROGRESS / COMPLETED -->
             <div th:unless="${shipment.status == 'READY'}">
@@ -166,7 +141,6 @@
                         </strong>
 
                     </div>
-
 
                     <!-- 진행 시간 -->
                     <div class="elapsed">
@@ -215,7 +189,6 @@
 
             </div>
 
-
             <!-- 운전기사 -->
             <div class="assignment-item">
 
@@ -240,7 +213,6 @@
 
             </div>
 
-
             <!-- 연락처 -->
             <div class="assignment-item">
 
@@ -264,7 +236,6 @@
                 </div>
 
             </div>
-
 
             <!-- 차량번호 -->
             <div class="assignment-item">
@@ -309,7 +280,6 @@
         <div class="shipment-actions"
              th:if="${shipment.status == 'READY'}">
 
-
             <a th:href="@{/shipments/{id}/edit(id=${shipment.shipmentId})}"
                class="shipment-edit-button">
 
@@ -318,7 +288,6 @@
                 수정
 
             </a>
-
 
             <form th:action="@{/shipments/{id}/delete(id=${shipment.shipmentId})}"
                   method="post"
@@ -338,7 +307,6 @@
         </div>
 
     </section>
-
 
     <!-- =====================================================
          운행 경로
@@ -385,7 +353,6 @@
                  th:data-destination-name="${shipment.destinationLocation}">
             </div>
 
-
             <div class="map-legend">
 
                 <div>
@@ -414,7 +381,6 @@
 
     </section>
 
-
     <!-- =====================================================
          현재 상태
     ====================================================== -->
@@ -434,7 +400,6 @@
 
         </div>
 
-
         <!-- 데이터 없음 -->
         <div class="sensor-empty"
              th:if="${shipment.latestReadings == null
@@ -448,7 +413,6 @@
 
         </div>
 
-
         <!-- =================================================
              로거 목록
         ================================================== -->
@@ -457,7 +421,6 @@
              th:if="${shipment.latestReadings != null
             and !#lists.isEmpty(shipment.latestReadings)}">
 
-
             <div class="logger-panel"
                  th:each="reading : ${shipment.latestReadings}"
                  th:classappend="${reading.receiveStatus == 'DELAY'}
@@ -465,7 +428,6 @@
                     : (${reading.receiveStatus == 'DISCONNECTED'}
                         ? ' receive-disconnected'
                         : '')">
-
 
                 <!-- 로거 헤더 -->
                 <div class="logger-panel-header">
@@ -481,7 +443,6 @@
                         </strong>
 
                     </div>
-
 
                     <div class="logger-latest">
 
@@ -527,10 +488,8 @@
 
                 </div>
 
-
                 <!-- 센서값 -->
                 <div class="sensor-grid">
-
 
                     <!-- 온도 -->
                     <div class="sensor-item temperature">
@@ -570,7 +529,6 @@
 
                     </div>
 
-
                     <!-- 습도 -->
                     <div class="sensor-item humidity">
 
@@ -590,7 +548,6 @@
                         </div>
 
                     </div>
-
 
                     <!-- 배터리 -->
                     <div class="sensor-item battery">
@@ -612,20 +569,17 @@
 
                     </div>
 
-
                 </div>
 
             </div>
 
         </div>
 
-
         <!-- =================================================
              운송 상태 / 이벤트
         ================================================== -->
 
         <div class="operation-summary">
-
 
             <!-- 주행 상태 -->
             <div class="operation-item driving">
@@ -647,7 +601,6 @@
                 </div>
 
             </div>
-
 
             <!-- 온도 이탈 -->
             <div class="operation-item temp-alert">
@@ -672,7 +625,6 @@
 
             </div>
 
-
             <!-- 충격 발생 -->
             <div class="operation-item shock-alert">
 
@@ -696,41 +648,9 @@
 
             </div>
 
-
         </div>
 
     </section>
-
-
-    <!--&lt;!&ndash; =====================================================
-         TAB
-    ====================================================== &ndash;&gt;
-
-    <nav class="tabs">
-
-        <button class="tab active">
-            온도/습도
-        </button>
-
-        <button class="tab">
-            충격
-        </button>
-
-        <button class="tab">
-            지도
-        </button>
-
-        <button class="tab">
-            운행정보
-        </button>
-
-        <button class="tab">
-            로거 정보
-        </button>
-
-    </nav>
-
--->
 
     <!-- =====================================================
          그래프
@@ -743,7 +663,6 @@
             <h3>
                 온도 / 습도 그래프
             </h3>
-
 
             <!-- 로거 선택 -->
             <select id="loggerSelect">
@@ -758,7 +677,6 @@
 
         </div>
 
-
         <div class="chart-wrapper">
 
             <canvas id="temperatureChart"
@@ -769,7 +687,6 @@
         </div>
 
     </section>
-
 
     <!-- =====================================================
          이탈 알림
@@ -791,7 +708,6 @@
 
         </div>
 
-
         <div class="alert-list">
 
             <!-- 알림 없음 -->
@@ -807,14 +723,12 @@
 
             </div>
 
-
             <!-- 알림 목록 -->
             <div class="alert-item"
                  th:each="alert : ${shipment.alerts}"
                  th:classappend="${alert.type == 'TEMP_HIGH' or alert.type == 'TEMP_LOW'}
             ? ' temperature'
             : ' shock'">
-
 
                 <!-- 아이콘 -->
                 <div class="alert-item-icon">
@@ -829,14 +743,11 @@
 
                 </div>
 
-
                 <!-- 내용 -->
                 <div class="alert-item-content">
 
-
                     <!-- 상단 -->
                     <div class="alert-item-header">
-
 
                         <div class="alert-title-group">
 
@@ -851,7 +762,6 @@
                                 충격 발생
                             </strong>
 
-
                             <!-- 로거 -->
                             <span class="alert-logger"
                                   th:text="${alert.loggerId}">
@@ -859,7 +769,6 @@
                     </span>
 
                         </div>
-
 
                         <!-- 시간 -->
                         <span class="alert-time"
@@ -870,7 +779,6 @@
                 </span>
 
                     </div>
-
 
                     <!-- =================================================
                          상세내용
@@ -902,7 +810,6 @@
 
                     </div>
 
-
                     <!-- TEMP LOW -->
                     <div class="alert-description"
                          th:if="${alert.type == 'TEMP_LOW'}">
@@ -928,7 +835,6 @@
                         </strong>℃
 
                     </div>
-
 
                     <!-- SHOCK -->
                     <div class="alert-description"
@@ -956,9 +862,7 @@
 
                     </div>
 
-
                 </div>
-
 
                 <!-- 화살표 -->
                 <div class="alert-item-arrow">
@@ -971,12 +875,10 @@
 
     </section>
 
-
 </main>
 
 <!-- JS -->
-<script th:src="@{/js/shipment-detail.js}"></script>
-
+<script type="module" th:src="@{/js/shipment-detail.js}"></script>
 
 </body>
 </html>
