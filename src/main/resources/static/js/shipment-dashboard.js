@@ -2,11 +2,27 @@
     "use strict";
 
     const mapElement = document.getElementById("dashboardMap");
+
     const markerDataElements = [...document.querySelectorAll(".dashboard-marker-data")];
 
-    if (!mapElement || typeof kakao === "undefined" || !kakao.maps) {
+    const dashboardShell = document.querySelector(".dashboard-shell");
+
+    if (!dashboardShell) {
         return;
     }
+
+    // 현재 선택한 운송 상태 필터
+    const selectedStatus = dashboardShell.dataset.selectedStatus || "ALL";
+
+    // 운송 목록 추가 조회 단위
+    const PAGE_SIZE = Number(dashboardShell.dataset.pageSize) || 50;
+
+    // 현재 운송 목록 조회 건수
+    let visibleLimit = PAGE_SIZE;
+
+    const loadMoreButton = document.getElementById("dashboardLoadMore");
+
+    const listCountElement = document.getElementById("dashboardListCount");
 
     const panel = document.getElementById("selectedShipmentPanel");
     const hint = document.getElementById("mapHint");
@@ -37,18 +53,39 @@
 
     let dashboardRefreshRunning = false;
 
-    const map = new kakao.maps.Map(mapElement, {
-        center: new kakao.maps.LatLng(37.5665, 126.9780), level: 8
-    });
+    // 완료 필터에서는 지도를 생성하지 않는다.
+// 지도 SDK 조회에 실패하더라도 목록 기능은 유지한다.
+    let map = null;
 
-    map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+    if (selectedStatus !== "COMPLETED" && mapElement && typeof kakao !== "undefined" && kakao.maps) {
 
-    const initialShipments = markerDataElements.map((element) => normalizeShipmentData(element.dataset));
+        try {
+            map = new kakao.maps.Map(mapElement, {
+                center: new kakao.maps.LatLng(37.5665, 126.9780), level: 8
+            });
 
+            map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
 
-    renderMarkers(initialShipments, true);
+            // 서버에서 전달받은 최초 지도 데이터
+            const initialShipments = markerDataElements.map(element => normalizeShipmentData(element.dataset));
 
-    window.setTimeout(() => map.relayout(), 100);
+            renderMarkers(initialShipments, true);
+
+            window.setTimeout(() => map.relayout(), 100);
+
+        } catch (error) {
+
+            map = null;
+
+            console.error("지도 초기화 실패", error);
+
+            mapElement.textContent = "지도를 불러오지 못했습니다.";
+        }
+
+    } else if (selectedStatus !== "COMPLETED" && mapElement) {
+
+        mapElement.textContent = "지도를 불러오지 못했습니다.";
+    }
 
     if (closeButton) {
         closeButton.addEventListener("click", closeSelectedShipment);
@@ -66,19 +103,30 @@
             }
 
             window.location.href = `/shipments/${selectedShipment.shipmentId}/report`;
+        });
+    }
 
-            const DASHBOARD_REFRESH_INTERVAL_MS = 60 * 1000;
+    // 대시보드 1분 주기 자동 갱신
+    const DASHBOARD_REFRESH_INTERVAL_MS = 60 * 1000;
 
+    window.setInterval(refreshDashboard, DASHBOARD_REFRESH_INTERVAL_MS);
 
-            window.setInterval(refreshDashboard, DASHBOARD_REFRESH_INTERVAL_MS);
+    // 브라우저 탭 복귀 시 즉시 갱신
+    document.addEventListener("visibilitychange", () => {
 
-            document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+            refreshDashboard();
+        }
 
-                if (document.visibilityState === "visible") {
+    });
 
-                    refreshDashboard();
-                }
-            });
+    // 운송 목록 더보기 클릭 이벤트
+    if (loadMoreButton) {
+
+        loadMoreButton.addEventListener("click", () => {
+
+            refreshDashboard(true);
+
         });
     }
 
@@ -143,6 +191,12 @@
     }
 
     function renderMarkers(shipments, fitBounds) {
+
+        // 완료 화면에서는 지도를 생성하지 않으므로
+        // 마커 갱신이 필요하지 않다.
+        if (!map) {
+            return;
+        }
 
         /*
          * 기존 Marker 제거
@@ -464,51 +518,50 @@
         }
     }
 
-    async function refreshDashboard() {
+    /**
+     * 대시보드 데이터 갱신.
+     *
+     * 일반 갱신은 현재 조회 건수를 유지하고,
+     * 더보기 요청은 조회 건수를 PAGE_SIZE만큼 증가시킨다.
+     */
+    async function refreshDashboard(loadMore = false) {
 
-        /*
-         * 이전 refresh가 끝나기 전에
-         * 중복 실행하지 않는다.
-         */
+        // 동일 시간에 중복 요청이 발생하지 않도록 한다.
         if (dashboardRefreshRunning) {
             return;
         }
 
-
-        /*
-         * 브라우저가 백그라운드 상태라면
-         * 굳이 조회하지 않는다.
-         */
+        // 백그라운드 탭에서는 자동 갱신하지 않는다.
         if (document.visibilityState !== "visible") {
             return;
         }
 
+        if (loadMore && (!loadMoreButton || loadMoreButton.hidden)) {
+            return;
+        }
 
         dashboardRefreshRunning = true;
 
+        // 요청 완료 전까지 더보기 버튼을 비활성화한다.
+        if (loadMoreButton) {
+            loadMoreButton.disabled = true;
+        }
+
+        const requestLimit = loadMore ? visibleLimit + PAGE_SIZE : visibleLimit;
 
         try {
 
-            const params = new URLSearchParams(window.location.search);
-
-
-            const status = params.get("status") || "ALL";
-
-
-            const response = await fetch(`/shipments/dashboard-refresh?status=${encodeURIComponent(status)}`, {
-                method: "GET",
-
-                headers: {
-                    "Accept": "application/json"
-                },
-
-                cache: "no-store"
+            const params = new URLSearchParams({
+                status: selectedStatus, limit: String(requestLimit)
             });
 
+            const response = await fetch(`/shipments/dashboard-refresh?${params.toString()}`, {
+                method: "GET", headers: {
+                    "Accept": "application/json"
+                }, cache: "no-store"
+            });
 
-            /*
-             * Session 만료 등으로 로그인 화면 이동
-             */
+            // 세션 만료 시 로그인 화면으로 이동한다.
             if (response.redirected && response.url.includes("/login")) {
 
                 window.location.href = response.url;
@@ -516,63 +569,45 @@
                 return;
             }
 
-
             if (!response.ok) {
-
                 throw new Error(`HTTP ${response.status}`);
             }
 
-
             const result = await response.json();
-
 
             const dashboardShipments = (result.dashboardShipments || [])
                 .map(normalizeApiShipment);
 
-
-            /*
-             * 선택한 Shipment ID 기억
-             */
+            // 갱신 이전에 선택한 차량 정보를 기억한다.
             const selectedShipmentId = selectedShipment ? String(selectedShipment.shipmentId) : null;
 
-
-            /*
-             * 요약 숫자
-             */
+            // 전체 운송 상태별 건수 갱신
             renderDashboardCounts(result);
 
+            // 지도 관제 대상 건수 갱신
+            setText("dashboardMarkerCount", dashboardShipments.length);
 
-            /*
-             * 최근 이벤트
-             */
+            // 최근 발생 이벤트 갱신
             renderRecentEvents(result.recentEvents || []);
 
-
-            /*
-             * 하단 운송 목록
-             */
+            // 현재 선택한 필터의 운송 목록 갱신
             renderShipmentList(result.shipments || []);
 
-
-            /*
-             * 지도 Marker 갱신
-             */
+            // 지도 마커 갱신. 기존 지도 중심 및 확대 상태는 유지한다.
             renderMarkers(dashboardShipments, false);
 
+            // 정상 조회된 경우에만 현재 조회 건수를 변경한다.
+            visibleLimit = requestLimit;
 
-            /*
-             * 사용자가 특정 차량을 선택하고 있었다면
-             * 해당 패널도 최신값으로 갱신한다.
-             */
+            // 목록 조회 건수 및 더보기 버튼 갱신
+            renderLoadMore(result);
+
+            // 기존에 선택한 차량의 상세 패널 갱신
             if (selectedShipmentId) {
 
-                const updatedShipment = dashboardShipments.find((shipment) => String(shipment.shipmentId) === selectedShipmentId);
+                const updatedShipment = dashboardShipments.find(shipment => String(shipment.shipmentId) === selectedShipmentId);
 
-
-                /*
-                 * 운송이 완료되었거나
-                 * 더 이상 목록에 없으면 패널 닫기
-                 */
+                // 운송이 완료되었거나 현재 필터의 조회 대상에서 제외된 경우
                 if (!updatedShipment || updatedShipment.status === "COMPLETED") {
 
                     closeSelectedShipment();
@@ -581,12 +616,9 @@
 
                     selectedShipment = updatedShipment;
 
-
                     renderSelectedPanel(updatedShipment);
 
-
                     const markerElement = markerElementsByShipmentId.get(selectedShipmentId);
-
 
                     if (markerElement) {
 
@@ -595,10 +627,7 @@
                         markerElement.classList.add("selected");
                     }
 
-
-                    /*
-                     * 선택된 차량 차트도 최신화
-                     */
+                    // 선택 차량의 최신 온도 차트 갱신
                     if (updatedShipment.status !== "READY" && updatedShipment.loggerId) {
 
                         await loadTemperatureChart(updatedShipment);
@@ -610,23 +639,43 @@
                 }
             }
 
-
-            console.debug("[DASHBOARD REFRESH]", new Date());
-
-
         } catch (error) {
 
-            /*
-             * 일시적 실패 때문에 화면 전체를 깨지 않는다.
-             * 기존 데이터는 그대로 유지하고
-             * 다음 1분에 다시 시도.
-             */
-            console.error("대시보드 자동 갱신 실패", error);
+            // 일시적인 통신 오류 시 기존 화면을 유지한다.
+            console.error("대시보드 데이터 조회 실패", error);
 
+            // 사용자 요청에 의한 조회 실패인 경우에만 알림을 표시한다.
+            if (loadMore) {
+                window.alert("운송 목록을 불러오지 못했습니다.");
+            }
 
         } finally {
 
             dashboardRefreshRunning = false;
+
+            if (loadMoreButton) {
+                loadMoreButton.disabled = false;
+            }
+        }
+    }
+
+    /**
+     * 현재 조회 건수와 추가 조회 가능 여부를 화면에 표시한다.
+     */
+    function renderLoadMore(result) {
+
+        const loadedCount = (result.shipments || []).length;
+
+        const filteredCount = result.filteredCount ?? 0;
+
+        if (listCountElement) {
+
+            listCountElement.textContent = `${loadedCount} / ${filteredCount}건`;
+        }
+
+        if (loadMoreButton) {
+
+            loadMoreButton.hidden = !result.hasMore;
         }
     }
 

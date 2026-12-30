@@ -5,6 +5,7 @@ import com.logisnine.monitorweb.dto.DriverCheckInForm;
 import com.logisnine.monitorweb.dto.DriverShipmentCandidateView;
 import com.logisnine.monitorweb.mapper.GatewayMapper;
 import com.logisnine.monitorweb.mapper.ShipmentMapper;
+import com.logisnine.monitorweb.util.VehicleNumberUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +24,8 @@ public class DriverCheckInService {
 
         String gatewayId = normalizeGatewayId(form.getGatewayId());
 
-        String vehicleNumber = normalizeVehicleNumber(form.getVehicleNumber());
+        // 운송 등록 시 적용한 차량번호 정규화 기준과 일치시킨다.
+        String vehicleNumber = VehicleNumberUtils.normalize(form.getVehicleNumber());
 
 
         validateGateway(gatewayId);
@@ -44,7 +46,8 @@ public class DriverCheckInService {
 
         String gatewayId = normalizeGatewayId(form.getGatewayId());
 
-        String vehicleNumber = normalizeVehicleNumber(form.getVehicleNumber());
+        // QR 체크인 확정 시 차량번호를 다시 정규화한다.
+        String vehicleNumber = VehicleNumberUtils.normalize(form.getVehicleNumber());
 
 
         /*
@@ -72,12 +75,8 @@ public class DriverCheckInService {
             throw new IllegalStateException("선택한 운송이 이미 연결되었거나 " + "더 이상 연결할 수 없는 상태입니다.");
         }
 
-
-        /*
-         * 실제 할당 이력 생성
-         */
-        shipmentMapper.insertDeviceAssignment(form.getShipmentId(), gatewayId);
-
+        // 운송에 연결한 Gateway의 할당 이력을 등록한다.
+        gatewayMapper.insertDeviceAssignment(form.getShipmentId(), gatewayId);
 
         return form.getShipmentId();
     }
@@ -102,17 +101,6 @@ public class DriverCheckInService {
             throw new IllegalStateException("이미 다른 운송에 연결된 Gateway입니다.");
         }
     }
-
-
-    private String normalizeVehicleNumber(String vehicleNumber) {
-
-        if (vehicleNumber == null) {
-            return null;
-        }
-
-        return vehicleNumber.replaceAll("\\s+", "").trim().toUpperCase();
-    }
-
 
     private String normalizeGatewayId(String gatewayId) {
 

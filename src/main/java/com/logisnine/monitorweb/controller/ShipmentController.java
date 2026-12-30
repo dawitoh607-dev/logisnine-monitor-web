@@ -1,15 +1,11 @@
 package com.logisnine.monitorweb.controller;
 
-import com.logisnine.monitorweb.dto.DashboardEventView;
-import com.logisnine.monitorweb.dto.DashboardRefreshResponse;
-import com.logisnine.monitorweb.dto.MapAlertView;
-import com.logisnine.monitorweb.dto.ReadingChartView;
-import com.logisnine.monitorweb.dto.RoutePointView;
+import com.logisnine.monitorweb.domain.ShipmentStatus;
 import com.logisnine.monitorweb.dto.ShipmentDetailView;
-import com.logisnine.monitorweb.dto.ShipmentListView;
 import com.logisnine.monitorweb.dto.ShipmentRegisterForm;
-import com.logisnine.monitorweb.dto.ShipmentReportView;
+import com.logisnine.monitorweb.service.ShipmentMonitoringService;
 import com.logisnine.monitorweb.service.ShipmentService;
+import com.logisnine.monitorweb.util.ShipmentTimeUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,12 +14,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Controller
 @RequestMapping("/shipments")
@@ -31,6 +21,7 @@ import java.util.List;
 public class ShipmentController {
 
     private final ShipmentService shipmentService;
+    private final ShipmentMonitoringService shipmentMonitoringService;
 
     @GetMapping("/register")
     public String registerForm(Model model) {
@@ -52,96 +43,29 @@ public class ShipmentController {
     }
 
 
-    @GetMapping
-    public String list(@RequestParam(defaultValue = "ALL") String status, Model model) {
-
-
-        DashboardRefreshResponse dashboard = shipmentService.findDashboardRefresh(status);
-
-        model.addAttribute("dashboardShipments", dashboard.getDashboardShipments());
-        model.addAttribute("recentEvents", dashboard.getRecentEvents());
-        model.addAttribute("shipments", dashboard.getShipments());
-        model.addAttribute("selectedStatus", status);
-        model.addAttribute("totalCount", dashboard.getTotalCount());
-        model.addAttribute("readyCount", dashboard.getReadyCount());
-        model.addAttribute("inProgressCount", dashboard.getInProgressCount());
-        model.addAttribute("completedCount", dashboard.getCompletedCount());
-        model.addAttribute("temperatureAlertCount", dashboard.getTemperatureAlertCount());
-
-        return "shipment/list";
-    }
-
-    @GetMapping("/dashboard-refresh")
-    @ResponseBody
-    public DashboardRefreshResponse dashboardRefresh(@RequestParam(defaultValue = "ALL") String status) {
-
-        return shipmentService.findDashboardRefresh(status);
-    }
-
-    @GetMapping("/{shipmentId}/map-alerts")
-    @ResponseBody
-    public List<MapAlertView> mapAlerts(@PathVariable Long shipmentId) {
-
-        return shipmentService.findMapAlerts(shipmentId);
-    }
-
-    @GetMapping("/{shipmentId}/route")
-    @ResponseBody
-    public List<RoutePointView> route(@PathVariable Long shipmentId) {
-
-        return shipmentService.findRoutePoints(shipmentId);
-    }
-
-    @GetMapping("/{shipmentId}/readings")
-    @ResponseBody
-    public List<ReadingChartView> readings(@PathVariable Long shipmentId, @RequestParam String loggerId) {
-
-        return shipmentService.findReadingsForChart(shipmentId, loggerId);
-    }
-
-    @GetMapping("/{shipmentId}/readings/recent")
-    @ResponseBody
-    public List<ReadingChartView> recentReadings(@PathVariable Long shipmentId, @RequestParam String loggerId) {
-
-        return shipmentService.findRecentReadingsForChart(shipmentId, loggerId);
-    }
-
     @GetMapping("/{shipmentId}")
     public String detail(@PathVariable Long shipmentId, Model model) {
 
-        ShipmentDetailView shipment = shipmentService.findDetailById(shipmentId);
+        ShipmentDetailView shipment = shipmentMonitoringService.findDetailById(shipmentId);
 
-        // 화면 표시용 상태명
-        shipment.setStatusName(switch (shipment.getStatus()) {
-            case "READY" -> "운송대기";
-            case "IN_PROGRESS" -> "운송중";
-            case "COMPLETED" -> "운송완료";
-            default -> shipment.getStatus();
-        });
+        // 운송 상태 코드에 해당하는 화면 표시용 상태명 설정
+        shipment.setStatusName(
+                ShipmentStatus.displayNameOf(shipment.getStatus())
+        );
 
-        shipment.setElapsedTime(calculateElapsedTime(shipment.getStartedAt(), shipment.getEndedAt()));
+        // 운송 상태에 따른 소요 시간 계산
+        shipment.setElapsedTime(
+                ShipmentTimeUtils.calculateElapsedTime(
+                        shipment.getStartedAt(),
+                        shipment.getEndedAt()
+                )
+        );
 
         shipment.setDrivingStatus("주행중");
 
         model.addAttribute("shipment", shipment);
 
         return "shipment/detail";
-    }
-
-    private String calculateElapsedTime(LocalDateTime startedAt, LocalDateTime endedAt) {
-
-        if (startedAt == null) {
-            return "-";
-        }
-
-        LocalDateTime targetTime = endedAt != null ? endedAt : LocalDateTime.now();
-
-        Duration duration = Duration.between(startedAt, targetTime);
-
-        long hours = duration.toHours();
-        long minutes = duration.toMinutesPart();
-
-        return hours + "시간 " + minutes + "분";
     }
 
     @GetMapping("/{shipmentId}/edit")
@@ -181,17 +105,4 @@ public class ShipmentController {
         return "redirect:/shipments";
     }
 
-    @GetMapping("/{shipmentId}/report")
-    public String report(@PathVariable Long shipmentId, Model model) {
-
-        if (!shipmentService.isReportAvailable(shipmentId)) {
-            return "redirect:/shipments/" + shipmentId;
-        }
-
-        ShipmentReportView report = shipmentService.findReportById(shipmentId);
-
-        model.addAttribute("report", report);
-
-        return "shipment/report";
-    }
 }

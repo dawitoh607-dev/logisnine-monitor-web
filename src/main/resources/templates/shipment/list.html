@@ -33,7 +33,9 @@
 
 </header>
 
-<main class="dashboard-shell">
+<main class="dashboard-shell"
+      th:data-selected-status="${selectedStatus}"
+      th:data-page-size="${pageSize}">
 
     <!-- =====================================================
          SUMMARY
@@ -85,10 +87,17 @@
     <!-- =====================================================
          MAP
     ====================================================== -->
-    <section class="dashboard-card map-section">
+    <section class="dashboard-card map-section"
+             th:hidden="${selectedStatus == 'COMPLETED'}">
         <div class="section-heading map-heading">
             <div>
                 <h1>실시간 운송 지도</h1>
+
+                <small class="map-target-count">
+                    관제 대상
+                    <span id="dashboardMarkerCount"
+                          th:text="${#lists.size(dashboardShipments)}">0</span>건
+                </small>
             </div>
 
             <div class="map-legend" aria-label="지도 상태 범례">
@@ -129,7 +138,8 @@
     <!-- =====================================================
          UNSELECTED HINT
     ====================================================== -->
-    <section id="mapHint" class="map-hint">
+    <section id="mapHint" class="map-hint"
+             th:hidden="${selectedStatus == 'COMPLETED'}">
         <div class="hint-icon">
             <i class="bi bi-hand-index-thumb"></i>
         </div>
@@ -395,6 +405,22 @@
                     </span>
                 </div>
             </a>
+        </div>
+
+        <!-- 현재 조회된 운송 건수 및 더보기 -->
+        <div class="shipment-load-more">
+
+            <span id="dashboardListCount" class="shipment-list-count"
+                  th:text="|${#lists.size(shipments)} / ${filteredCount}건|">
+                0 / 0건
+            </span>
+
+            <button id="dashboardLoadMore" class="load-more-button" type="button"
+                    th:hidden="${!hasMore}">
+                더보기
+                <i class="bi bi-chevron-down"></i>
+            </button>
+
         </div>
     </section>
 

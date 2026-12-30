@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.logisnine.monitorweb.mapper.ReadingMapper">
+
+    <!--
+        로거별 최신 센서 측정값 조회.
+
+        동일한 로거의 측정값 중 measured_at이 가장 최근인
+        데이터 한 건을 조회한다.
+    -->
+    <select id="findLatestReadings"
+            resultType="com.logisnine.monitorweb.dto.LatestReadingView">
+
+        SELECT DISTINCT ON (logger_id)
+        logger_id,
+        measured_at,
+        received_at,
+        temperature,
+        humidity,
+        ROUND(battery_pct)::INTEGER AS battery_pct
+        FROM readings
+        WHERE shipment_id = #{shipmentId}
+        ORDER BY
+        logger_id,
+        measured_at DESC,
+        reading_id DESC
+
+    </select>
+
+
+    <!--
+        온습도 그래프 데이터 조회.
+
+        선택한 운송 및 로거의 측정 데이터를
+        측정 시간 순서대로 조회한다.
+    -->
+    <select id="findReadingsForChart"
+            resultType="com.logisnine.monitorweb.dto.ReadingChartView">
+
+        SELECT
+        measured_at,
+        temperature,
+        humidity
+        FROM readings
+        WHERE shipment_id = #{shipmentId}
+        AND logger_id = #{loggerId}
+        ORDER BY measured_at ASC
+
+    </select>
+
+
+    <!--
+        대시보드 미니 차트 데이터 조회.
+
+        운송 시작 이후부터 종료 시점까지의 측정값 중
+        최신 온도 데이터 18건을 조회한다.
+
+        최신순으로 18건을 선정한 뒤,
+        그래프 표시를 위해 시간 오름차순으로 다시 정렬한다.
+    -->
+    <select id="findRecentReadingsForChart"
+            resultType="com.logisnine.monitorweb.dto.ReadingChartView">
+
+        SELECT
+        measured_at,
+        temperature,
+        humidity
+        FROM (
+
+        SELECT
+        r.reading_id,
+        r.measured_at,
+        r.temperature,
+        r.humidity
+        FROM readings r
+
+        JOIN shipments s
+        ON s.shipment_id = r.shipment_id
+
+        WHERE r.shipment_id = #{shipmentId}
+        AND r.logger_id = #{loggerId}
+        AND r.temperature IS NOT NULL
+        AND r.measured_at &gt;= s.started_at
+        AND (
+        s.ended_at IS NULL
+        OR r.measured_at &lt;= s.ended_at
+        )
+
+        ORDER BY
+        r.measured_at DESC,
+        r.reading_id DESC
+
+        LIMIT 18
+
+        ) recent
+
+        ORDER BY
+        measured_at ASC,
+        reading_id ASC
+
+    </select>
+
+
+    <!--
+        운행 경로 표시용 위치 정보 조회.
+
+        동일한 측정 시간에 여러 로거의 위치 정보가 존재하는 경우
+        reading_id가 가장 큰 데이터 한 건을 사용한다.
+    -->
+    <select id="findRoutePoints"
+            resultType="com.logisnine.monitorweb.dto.RoutePointView">
+
+        SELECT DISTINCT ON (measured_at)
+        measured_at,
+        latitude,
+        longitude
+        FROM readings
+        WHERE shipment_id = #{shipmentId}
+        AND latitude IS NOT NULL
+        AND longitude IS NOT NULL
+        ORDER BY
+        measured_at ASC,
+        reading_id DESC
+
+    </select>
+
+
+    <!-- 운송 리포트에 표시할 센서 측정값 통계 조회 -->
+    <select id="findReportSensorSummary"
+            resultType="com.logisnine.monitorweb.dto.ShipmentReportSensorSummaryView">
+
+        SELECT
+        COUNT(*) AS reading_count,
+        COUNT(DISTINCT logger_id)::INTEGER AS logger_count,
+
+        ROUND(MIN(temperature), 2) AS min_temperature,
+        ROUND(MAX(temperature), 2) AS max_temperature,
+        ROUND(AVG(temperature), 2) AS avg_temperature,
+
+        ROUND(AVG(humidity), 2) AS avg_humidity,
+
+        ROUND(MAX(shock_g), 3) AS max_shock_g
+
+        FROM readings
+        WHERE shipment_id = #{shipmentId}
+
+    </select>
+
+</mapper>

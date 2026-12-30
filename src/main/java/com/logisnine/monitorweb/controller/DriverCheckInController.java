@@ -60,7 +60,8 @@ public class DriverCheckInController {
     public String confirm(@ModelAttribute DriverCheckInConfirmForm form, RedirectAttributes redirectAttributes) {
 
         try {
-            Long shipmentId = driverCheckInService.confirm(form);
+            // 선택한 운송에 Gateway를 연결한다.
+            driverCheckInService.confirm(form);
             redirectAttributes.addFlashAttribute("message", "Gateway 연결이 완료되었습니다.");
             return "redirect:/driver/check-in/complete";
         } catch (Exception e) {

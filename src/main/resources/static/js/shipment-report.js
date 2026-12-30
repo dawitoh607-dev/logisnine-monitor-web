@@ -1,27 +1,3 @@
-document.addEventListener(
-    "DOMContentLoaded",
-    function () {
-
-        const mapElement =
-            document.getElementById("reportMap");
-
-        if (!mapElement) {
-            return;
-        }
-
-
-        const shipmentId =
-            mapElement.dataset.shipmentId;
-
-
-        loadReportMap(
-            shipmentId,
-            mapElement
-        );
-    }
-);
-
-
 async function loadReportMap(
     shipmentId,
     mapElement

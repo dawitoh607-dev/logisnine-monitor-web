@@ -1,41 +1,74 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper
-        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.logisnine.monitorweb.mapper.GatewayMapper">
 
-    <select id="existsUsableGateway"
-            resultType="boolean">
+    <!-- 등록되어 있으며 사용 가능한 Gateway인지 확인 -->
+    <select id="existsUsableGateway" resultType="boolean">
 
         SELECT EXISTS (
-
-        SELECT 1
-
-        FROM gateways
-
-        WHERE gateway_id = #{gatewayId}
-
-        AND use_yn = 'Y'
+            SELECT 1
+            FROM gateways
+            WHERE gateway_id = #{gatewayId}
+            AND use_yn = 'Y'
         )
 
     </select>
 
 
-    <select id="existsActiveAssignment"
-            resultType="boolean">
+    <!--
+        Gateway의 활성 할당 여부 확인.
+
+        unassigned_at이 NULL이면
+        아직 운송에 연결된 상태로 판단한다.
+    -->
+    <select id="existsActiveAssignment" resultType="boolean">
 
         SELECT EXISTS (
-
-        SELECT 1
-
-        FROM shipment_device_assignments
-
-        WHERE gateway_id = #{gatewayId}
-
-        AND unassigned_at IS NULL
+            SELECT 1
+            FROM shipment_device_assignments
+            WHERE gateway_id = #{gatewayId}
+            AND unassigned_at IS NULL
         )
 
     </select>
+
+
+    <!--
+        QR 체크인 완료 시 Gateway 할당 이력 등록.
+
+        Gateway 단위로 할당하므로 logger_id는 NULL로 등록하며,
+        할당 해제 시간 역시 최초 등록 시에는 NULL이다.
+    -->
+    <insert id="insertDeviceAssignment">
+
+        INSERT INTO shipment_device_assignments (
+            shipment_id,
+            gateway_id,
+            logger_id,
+            assigned_at,
+            unassigned_at,
+            created_at
+        )
+        VALUES (
+            #{shipmentId},
+            #{gatewayId},
+            NULL,
+            CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul',
+            NULL,
+            CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul'
+        )
+
+    </insert>
+
+
+    <!-- 해당 운송의 장비 할당 이력 삭제 -->
+    <delete id="deleteAssignments">
+
+        DELETE FROM shipment_device_assignments
+        WHERE shipment_id = #{shipmentId}
+
+    </delete>
 
 </mapper>
