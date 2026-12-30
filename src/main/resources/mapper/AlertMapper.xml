@@ -63,4 +63,44 @@
 
     </delete>
 
+    <!--
+    대시보드 표시 대상 운송의 이벤트 건수 집계.
+
+    온도 이탈, 충격, 현재 활성 온도 이탈 건수를
+    운송별로 집계하여 반환한다.
+    -->
+    <select id="findAlertSummaryByShipmentIds"
+            resultType="com.logisnine.monitorweb.dto.DashboardAlertSummaryView">
+
+        SELECT
+        shipment_id,
+
+        COUNT(*) FILTER (
+        WHERE alert_type IN ('TEMP_HIGH', 'TEMP_LOW')
+        )::INTEGER AS temp_deviation_count,
+
+        COUNT(*) FILTER (
+        WHERE alert_type = 'SHOCK'
+        )::INTEGER AS shock_count,
+
+        COUNT(*) FILTER (
+        WHERE alert_type IN ('TEMP_HIGH', 'TEMP_LOW')
+        AND status = 'OPEN'
+        )::INTEGER AS active_temp_alert_count
+
+        FROM alerts
+
+        WHERE shipment_id IN
+        <foreach collection="shipmentIds"
+                 item="shipmentId"
+                 open="("
+                 separator=","
+                 close=")">
+            #{shipmentId}
+        </foreach>
+
+        GROUP BY shipment_id
+
+    </select>
+
 </mapper>

@@ -1,5 +1,6 @@
 package com.logisnine.monitorweb.mapper;
 
+import com.logisnine.monitorweb.dto.DashboardLatestReadingView;
 import com.logisnine.monitorweb.dto.LatestReadingView;
 import com.logisnine.monitorweb.dto.ReadingChartView;
 import com.logisnine.monitorweb.dto.RoutePointView;
@@ -36,4 +37,12 @@ public interface ReadingMapper {
      * 운송 리포트에 표시할 센서 측정값 통계 조회.
      */
     ShipmentReportSensorSummaryView findReportSensorSummary(@Param("shipmentId") Long shipmentId);
+
+    /**
+     * 대시보드 표시 대상 운송들의 최신 센서 데이터를 조회한다.
+     * <p>
+     * 운송별 개별 조회를 방지하기 위해
+     * 여러 운송 ID를 전달받아 일괄 조회한다.
+     */
+    List<DashboardLatestReadingView> findLatestReadingsByShipmentIds(@Param("shipmentIds") List<Long> shipmentIds);
 }

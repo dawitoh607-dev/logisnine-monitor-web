@@ -1,5 +1,6 @@
 package com.logisnine.monitorweb.mapper;
 
+import com.logisnine.monitorweb.dto.DashboardAlertSummaryView;
 import com.logisnine.monitorweb.dto.MapAlertView;
 import com.logisnine.monitorweb.dto.ShipmentDetailView;
 import org.apache.ibatis.annotations.Mapper;
@@ -24,4 +25,9 @@ public interface AlertMapper {
      * 해당 운송의 이벤트 데이터 삭제.
      */
     int deleteAlerts(@Param("shipmentId") Long shipmentId);
+
+    /**
+     * 대시보드 표시 대상 운송별 이벤트 건수를 집계한다.
+     */
+    List<DashboardAlertSummaryView> findAlertSummaryByShipmentIds(@Param("shipmentIds") List<Long> shipmentIds);
 }

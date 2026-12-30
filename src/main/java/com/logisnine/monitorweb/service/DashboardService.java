@@ -1,22 +1,31 @@
 package com.logisnine.monitorweb.service;
 
 import com.logisnine.monitorweb.domain.ShipmentStatus;
+import com.logisnine.monitorweb.dto.DashboardAlertSummaryView;
 import com.logisnine.monitorweb.dto.DashboardEventView;
+import com.logisnine.monitorweb.dto.DashboardLatestReadingView;
 import com.logisnine.monitorweb.dto.DashboardRefreshResponse;
 import com.logisnine.monitorweb.dto.DashboardSummaryView;
 import com.logisnine.monitorweb.dto.ShipmentListView;
+import com.logisnine.monitorweb.mapper.AlertMapper;
 import com.logisnine.monitorweb.mapper.DashboardMapper;
+import com.logisnine.monitorweb.mapper.ReadingMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 public class DashboardService {
 
     private final DashboardMapper dashboardMapper;
+    private final ReadingMapper readingMapper;
+    private final AlertMapper alertMapper;
 
     // 운송 목록 최초 조회 및 추가 조회 단위
     public static final int DASHBOARD_PAGE_SIZE = 50;
@@ -54,6 +63,9 @@ public class DashboardService {
 
         // 현재 선택된 필터의 하단 운송 목록 조회
         List<ShipmentListView> shipments = dashboardMapper.findShipmentList(status, listLimit);
+
+        // 지도 및 운송 목록에 최신 센서 데이터와 이벤트 통계를 설정한다.
+        applyMonitoringData(dashboardShipments, shipments);
 
         // 화면 표시용 운송 상태명 설정
         applyShipmentStatusName(dashboardShipments);
@@ -122,6 +134,125 @@ public class DashboardService {
         return "ALL";
     }
 
+
+    /**
+     * 지도 및 운송 목록에 표시할 센서 데이터와 이벤트 통계를 구성한다.
+     * <p>
+     * 지도와 하단 목록에 동일한 운송이 존재할 수 있으므로,
+     * 중복된 운송 ID를 제거한 후 일괄 조회한다.
+     */
+    private void applyMonitoringData(List<ShipmentListView> dashboardShipments, List<ShipmentListView> shipments) {
+
+        // 지도 및 하단 목록의 조회 대상 통합
+        List<ShipmentListView> allShipments = new ArrayList<>(dashboardShipments);
+
+        allShipments.addAll(shipments);
+
+        // 조회 대상이 없으면 추가 SQL을 실행하지 않는다.
+        if (allShipments.isEmpty()) {
+
+            return;
+        }
+
+        // 중복 운송 ID 제거
+        List<Long> shipmentIds = allShipments.stream().map(ShipmentListView::getShipmentId).distinct().toList();
+
+        // 운송별 최신 센서 데이터 일괄 조회
+        List<DashboardLatestReadingView> latestReadings = readingMapper.findLatestReadingsByShipmentIds(shipmentIds);
+
+        // 운송별 이벤트 통계 일괄 조회
+        List<DashboardAlertSummaryView> alertSummaries = alertMapper.findAlertSummaryByShipmentIds(shipmentIds);
+
+        // 운송 ID로 최신 센서 데이터를 빠르게 찾기 위한 Map 구성
+        Map<Long, DashboardLatestReadingView> readingMap = new HashMap<>();
+
+        for (DashboardLatestReadingView reading : latestReadings) {
+
+            readingMap.put(reading.getShipmentId(), reading);
+        }
+
+        // 운송 ID로 이벤트 통계를 빠르게 찾기 위한 Map 구성
+        Map<Long, DashboardAlertSummaryView> alertMap = new HashMap<>();
+
+        for (DashboardAlertSummaryView alert : alertSummaries) {
+
+            alertMap.put(alert.getShipmentId(), alert);
+        }
+
+        // 각 운송에 해당하는 센서 데이터 및 이벤트 통계 설정
+        for (ShipmentListView shipment : allShipments) {
+
+            Long shipmentId = shipment.getShipmentId();
+
+            applyLatestReading(shipment, readingMap.get(shipmentId));
+
+            applyAlertSummary(shipment, alertMap.get(shipmentId));
+        }
+    }
+
+    /**
+     * 운송에 최신 센서 데이터 및 지도 표시 좌표를 설정한다.
+     */
+    private void applyLatestReading(ShipmentListView shipment, DashboardLatestReadingView reading) {
+
+        // 아직 수집된 센서 데이터가 없는 운송
+        if (reading == null) {
+
+            return;
+        }
+
+        // 최신 센서 측정값 설정
+        shipment.setLatestLoggerId(reading.getLoggerId());
+        shipment.setLatestTemperature(reading.getTemperature());
+        shipment.setLatestHumidity(reading.getHumidity());
+        shipment.setLatestBatteryPct(reading.getBatteryPct());
+        shipment.setLatestMeasuredAt(reading.getMeasuredAt());
+
+        /*
+         * 운송 대기 상태에서는 출발지 좌표를 사용한다.
+         *
+         * 출발지 좌표는 이미 운송 기본 정보 조회 시
+         * markerLatitude, markerLongitude에 설정되어 있다.
+         */
+        if (ShipmentStatus.READY.matches(shipment.getStatus())) {
+
+            return;
+        }
+
+        // 최신 위치 정보가 존재하는 경우 지도 좌표 갱신
+        if (reading.getLatitude() != null) {
+
+            shipment.setMarkerLatitude(reading.getLatitude());
+        }
+
+        if (reading.getLongitude() != null) {
+
+            shipment.setMarkerLongitude(reading.getLongitude());
+        }
+    }
+
+    /**
+     * 운송에 이벤트 발생 건수를 설정한다.
+     */
+    private void applyAlertSummary(ShipmentListView shipment, DashboardAlertSummaryView alertSummary) {
+
+        // 이벤트가 발생하지 않은 운송은 모든 건수를 0으로 표시한다.
+        if (alertSummary == null) {
+
+            shipment.setTempDeviationCount(0);
+            shipment.setShockCount(0);
+            shipment.setActiveTempAlertCount(0);
+
+            return;
+        }
+
+        // 운송별 이벤트 집계 결과 설정
+        shipment.setTempDeviationCount(alertSummary.getTempDeviationCount());
+
+        shipment.setShockCount(alertSummary.getShockCount());
+
+        shipment.setActiveTempAlertCount(alertSummary.getActiveTempAlertCount());
+    }
 
     /**
      * 운송 목록의 화면 표시용 상태명을 설정한다.

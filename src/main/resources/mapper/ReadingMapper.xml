@@ -12,12 +12,12 @@
             resultType="com.logisnine.monitorweb.dto.LatestReadingView">
 
         SELECT DISTINCT ON (logger_id)
-        logger_id,
-        measured_at,
-        received_at,
-        temperature,
-        humidity,
-        ROUND(battery_pct)::INTEGER AS battery_pct
+            logger_id,
+            measured_at,
+            received_at,
+            temperature,
+            humidity,
+            ROUND(battery_pct)::INTEGER AS battery_pct
         FROM readings
         WHERE shipment_id = #{shipmentId}
         ORDER BY
@@ -38,9 +38,9 @@
             resultType="com.logisnine.monitorweb.dto.ReadingChartView">
 
         SELECT
-        measured_at,
-        temperature,
-        humidity
+            measured_at,
+            temperature,
+            humidity
         FROM readings
         WHERE shipment_id = #{shipmentId}
         AND logger_id = #{loggerId}
@@ -62,35 +62,31 @@
             resultType="com.logisnine.monitorweb.dto.ReadingChartView">
 
         SELECT
-        measured_at,
-        temperature,
-        humidity
+            measured_at,
+            temperature,
+            humidity
         FROM (
 
-        SELECT
-        r.reading_id,
-        r.measured_at,
-        r.temperature,
-        r.humidity
-        FROM readings r
+            SELECT
+                r.reading_id,
+                r.measured_at,
+                r.temperature,
+                r.humidity
+            FROM readings r JOIN shipments s ON s.shipment_id = r.shipment_id
+            WHERE r.shipment_id = #{shipmentId}
+            AND r.logger_id = #{loggerId}
+            AND r.temperature IS NOT NULL
+            AND r.measured_at &gt;= s.started_at
+            AND (
+                s.ended_at IS NULL
+                OR r.measured_at &lt;= s.ended_at
+            )
 
-        JOIN shipments s
-        ON s.shipment_id = r.shipment_id
+            ORDER BY
+            r.measured_at DESC,
+            r.reading_id DESC
 
-        WHERE r.shipment_id = #{shipmentId}
-        AND r.logger_id = #{loggerId}
-        AND r.temperature IS NOT NULL
-        AND r.measured_at &gt;= s.started_at
-        AND (
-        s.ended_at IS NULL
-        OR r.measured_at &lt;= s.ended_at
-        )
-
-        ORDER BY
-        r.measured_at DESC,
-        r.reading_id DESC
-
-        LIMIT 18
+            LIMIT 18
 
         ) recent
 
@@ -111,9 +107,9 @@
             resultType="com.logisnine.monitorweb.dto.RoutePointView">
 
         SELECT DISTINCT ON (measured_at)
-        measured_at,
-        latitude,
-        longitude
+            measured_at,
+            latitude,
+            longitude
         FROM readings
         WHERE shipment_id = #{shipmentId}
         AND latitude IS NOT NULL
@@ -130,20 +126,56 @@
             resultType="com.logisnine.monitorweb.dto.ShipmentReportSensorSummaryView">
 
         SELECT
-        COUNT(*) AS reading_count,
-        COUNT(DISTINCT logger_id)::INTEGER AS logger_count,
+            COUNT(*) AS reading_count,
+            COUNT(DISTINCT logger_id)::INTEGER AS logger_count,
 
-        ROUND(MIN(temperature), 2) AS min_temperature,
-        ROUND(MAX(temperature), 2) AS max_temperature,
-        ROUND(AVG(temperature), 2) AS avg_temperature,
+            ROUND(MIN(temperature), 2) AS min_temperature,
+            ROUND(MAX(temperature), 2) AS max_temperature,
+            ROUND(AVG(temperature), 2) AS avg_temperature,
 
-        ROUND(AVG(humidity), 2) AS avg_humidity,
+            ROUND(AVG(humidity), 2) AS avg_humidity,
 
-        ROUND(MAX(shock_g), 3) AS max_shock_g
+            ROUND(MAX(shock_g), 3) AS max_shock_g
 
         FROM readings
         WHERE shipment_id = #{shipmentId}
 
     </select>
 
+    <!--
+    대시보드 표시 대상 운송별 최신 센서 데이터 조회.
+
+    동일한 shipment_id의 측정값 중
+    가장 최근에 측정된 데이터 한 건을 반환한다.
+-->
+    <select id="findLatestReadingsByShipmentIds"
+            resultType="com.logisnine.monitorweb.dto.DashboardLatestReadingView">
+
+        SELECT DISTINCT ON (shipment_id)
+            shipment_id,
+            logger_id,
+            temperature,
+            humidity,
+            ROUND(battery_pct)::INTEGER AS battery_pct,
+            latitude,
+            longitude,
+            measured_at
+
+        FROM readings
+
+        WHERE shipment_id IN
+        <foreach collection="shipmentIds"
+                 item="shipmentId"
+                 open="("
+                 separator=","
+                 close=")">
+            #{shipmentId}
+        </foreach>
+
+        ORDER BY
+        shipment_id,
+        measured_at DESC,
+        reading_id DESC
+
+    </select>
 </mapper>

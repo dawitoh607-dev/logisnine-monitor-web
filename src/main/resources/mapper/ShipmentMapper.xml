@@ -43,8 +43,7 @@
 
         FROM shipments s
 
-        LEFT JOIN judgement_rules r
-        ON s.rule_id = r.rule_id
+        LEFT JOIN judgement_rules r ON s.rule_id = r.rule_id
 
         WHERE s.shipment_id = #{shipmentId}
 
@@ -56,57 +55,56 @@
             keyProperty="shipmentId"
             keyColumn="shipment_id">
 
-        INSERT INTO shipments
-        (
-        rule_id,
-        cargo_name,
+        INSERT INTO shipments (
+            rule_id,
+            cargo_name,
 
-        departure_location,
-        departure_latitude,
-        departure_longitude,
+            departure_location,
+            departure_latitude,
+            departure_longitude,
 
-        destination_location,
-        destination_latitude,
-        destination_longitude,
+            destination_location,
+            destination_latitude,
+            destination_longitude,
 
-        planned_departure_at,
+            planned_departure_at,
 
-        driver_phone,
-        driver_name,
-        vehicle_number,
+            driver_phone,
+            driver_name,
+            vehicle_number,
 
-        status,
-        started_at,
-        ended_at,
+            status,
+            started_at,
+            ended_at,
 
-        created_at,
-        updated_at
+            created_at,
+            updated_at
         )
         VALUES
         (
-        #{ruleId},
-        #{cargoName},
+            #{ruleId},
+            #{cargoName},
 
-        #{departureLocation},
-        #{departureLatitude},
-        #{departureLongitude},
+            #{departureLocation},
+            #{departureLatitude},
+            #{departureLongitude},
 
-        #{destinationLocation},
-        #{destinationLatitude},
-        #{destinationLongitude},
+            #{destinationLocation},
+            #{destinationLatitude},
+            #{destinationLongitude},
 
-        #{plannedDepartureAt},
+            #{plannedDepartureAt},
 
-        #{driverPhone},
-        NULL,
-        #{vehicleNumber},
+            #{driverPhone},
+            NULL,
+            #{vehicleNumber},
 
-        'READY',
-        NULL,
-        NULL,
+            'READY',
+            NULL,
+            NULL,
 
-        (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul'),
-        (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')
+            (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul'),
+            (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')
         )
 
     </insert>
@@ -117,23 +115,23 @@
 
         SELECT
 
-        s.shipment_id,
+            s.shipment_id,
 
-        s.cargo_name,
-        s.vehicle_number,
+            s.cargo_name,
+            s.vehicle_number,
 
-        s.departure_location,
-        s.departure_latitude,
-        s.departure_longitude,
+            s.departure_location,
+            s.departure_latitude,
+            s.departure_longitude,
 
-        s.destination_location,
-        s.destination_latitude,
-        s.destination_longitude,
+            s.destination_location,
+            s.destination_latitude,
+            s.destination_longitude,
 
-        s.planned_departure_at,
-        s.driver_phone,
+            s.planned_departure_at,
+            s.driver_phone,
 
-        s.rule_id
+            s.rule_id
 
         FROM shipments s
 
@@ -154,27 +152,24 @@
     <update id="updateShipment"
             parameterType="com.logisnine.monitorweb.dto.ShipmentRegisterForm">
 
-        UPDATE shipments
+        UPDATE shipments SET
+            rule_id = #{ruleId},
 
-        SET
-        rule_id = #{ruleId},
+            cargo_name = #{cargoName},
+            vehicle_number = #{vehicleNumber},
 
-        cargo_name = #{cargoName},
-        vehicle_number = #{vehicleNumber},
+            departure_location = #{departureLocation},
+            departure_latitude = #{departureLatitude},
+            departure_longitude = #{departureLongitude},
 
-        departure_location = #{departureLocation},
-        departure_latitude = #{departureLatitude},
-        departure_longitude = #{departureLongitude},
+            destination_location = #{destinationLocation},
+            destination_latitude = #{destinationLatitude},
+            destination_longitude = #{destinationLongitude},
 
-        destination_location = #{destinationLocation},
-        destination_latitude = #{destinationLatitude},
-        destination_longitude = #{destinationLongitude},
+            planned_departure_at = #{plannedDepartureAt},
+            driver_phone = #{driverPhone},
 
-        planned_departure_at = #{plannedDepartureAt},
-        driver_phone = #{driverPhone},
-
-        updated_at =
-        (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')
+            updated_at = (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')
 
         WHERE shipment_id = #{shipmentId}
         AND status = 'READY'
@@ -191,31 +186,23 @@
 
     <update id="bindGatewayToShipment">
 
-        UPDATE shipments
+        UPDATE shipments SET
+            gateway_id = #{gatewayId},
 
-        SET
-        gateway_id = #{gatewayId},
+            driver_name = #{driverName},
 
-        driver_name = #{driverName},
+            driver_phone = CASE
+                    WHEN #{driverPhone} IS NOT NULL
+                    AND #{driverPhone} != ''
+                    THEN #{driverPhone}
+                    ELSE driver_phone
+                END,
 
-        driver_phone =
-        CASE
-        WHEN #{driverPhone} IS NOT NULL
-        AND #{driverPhone} != ''
-        THEN #{driverPhone}
-
-        ELSE driver_phone
-        END,
-
-        updated_at =
-        (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')
+            updated_at = (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')
 
         WHERE shipment_id = #{shipmentId}
-
         AND vehicle_number = #{vehicleNumber}
-
         AND status = 'READY'
-
         AND gateway_id IS NULL
 
     </update>
@@ -224,21 +211,18 @@
             resultType="com.logisnine.monitorweb.dto.DriverShipmentCandidateView">
 
         SELECT
-        shipment_id,
-        vehicle_number,
-        cargo_name,
-        departure_location,
-        destination_location,
-        planned_departure_at
+            shipment_id,
+            vehicle_number,
+            cargo_name,
+            departure_location,
+            destination_location,
+            planned_departure_at
 
         FROM shipments
 
         WHERE vehicle_number = #{vehicleNumber}
-
         AND status = 'READY'
-
         AND gateway_id IS NULL
-
         ORDER BY
         planned_departure_at ASC NULLS LAST,
         shipment_id ASC

@@ -3,6 +3,12 @@
 <mapper namespace="com.logisnine.monitorweb.mapper.DashboardMapper">
 
     <!-- 대시보드 공통 운송 조회 컬럼 -->
+    <!--
+    대시보드 운송 기본 정보 조회.
+
+    지도 표시 좌표는 출발지 좌표를 기본값으로 사용하며,
+    최신 센서 위치가 존재하는 경우 Service에서 갱신한다.
+-->
     <sql id="shipmentColumns">
 
         SELECT
@@ -16,8 +22,10 @@
         s.started_at,
         s.ended_at,
         s.created_at,
-        s.departure_latitude,
-        s.departure_longitude
+
+        s.departure_latitude AS marker_latitude,
+        s.departure_longitude AS marker_longitude
+
         FROM shipments s
 
     </sql>
@@ -80,122 +88,6 @@
     </sql>
 
 
-    <!--
-        조회 대상으로 선정된 운송의 이벤트 집계 및 최신 센서 값 조회.
-
-        target_shipments를 대상으로 조회하여
-        불필요한 alerts 및 readings 조회를 최소화한다.
-    -->
-    <sql id="shipmentMonitoringData">
-
-        , alert_summary AS (
-
-        SELECT
-        a.shipment_id,
-
-        COUNT(*) FILTER (
-        WHERE a.alert_type IN ('TEMP_HIGH', 'TEMP_LOW')
-        ) AS temp_deviation_count,
-
-        COUNT(*) FILTER (
-        WHERE a.alert_type = 'SHOCK'
-        ) AS shock_count,
-
-        COUNT(*) FILTER (
-        WHERE a.alert_type IN ('TEMP_HIGH', 'TEMP_LOW')
-        AND a.status = 'OPEN'
-        ) AS active_temp_alert_count
-
-        FROM alerts a
-
-        JOIN target_shipments s
-        ON s.shipment_id = a.shipment_id
-
-        GROUP BY a.shipment_id
-
-        )
-
-        SELECT
-        s.shipment_id,
-        s.gateway_id,
-        s.cargo_name,
-        s.departure_location,
-        s.destination_location,
-        s.vehicle_number,
-        s.status,
-        s.started_at,
-        s.ended_at,
-        s.created_at,
-
-        COALESCE(
-        alert_summary.temp_deviation_count, 0
-        )::INTEGER AS temp_deviation_count,
-
-        COALESCE(
-        alert_summary.shock_count, 0
-        )::INTEGER AS shock_count,
-
-        COALESCE(
-        alert_summary.active_temp_alert_count, 0
-        )::INTEGER AS active_temp_alert_count,
-
-        latest_reading.logger_id AS latest_logger_id,
-        latest_reading.temperature AS latest_temperature,
-        latest_reading.humidity AS latest_humidity,
-        latest_reading.battery_pct AS latest_battery_pct,
-        latest_reading.measured_at AS latest_measured_at,
-
-        CASE
-        WHEN s.status = 'READY'
-        THEN s.departure_latitude
-        ELSE COALESCE(
-        latest_reading.latitude,
-        s.departure_latitude
-        )
-        END AS marker_latitude,
-
-        CASE
-        WHEN s.status = 'READY'
-        THEN s.departure_longitude
-        ELSE COALESCE(
-        latest_reading.longitude,
-        s.departure_longitude
-        )
-        END AS marker_longitude
-
-        FROM target_shipments s
-
-        LEFT JOIN LATERAL (
-
-        SELECT
-        r.logger_id,
-        r.temperature,
-        r.humidity,
-        ROUND(r.battery_pct)::INTEGER AS battery_pct,
-        r.latitude,
-        r.longitude,
-        r.measured_at
-
-        FROM readings r
-
-        WHERE r.shipment_id = s.shipment_id
-
-        ORDER BY
-        r.measured_at DESC,
-        r.reading_id DESC
-
-        LIMIT 1
-
-        ) latest_reading ON TRUE
-
-        LEFT JOIN alert_summary
-        ON alert_summary.shipment_id = s.shipment_id
-
-        <include refid="shipmentOrder"/>
-
-    </sql>
-
-
     <!-- 전체 운송 현황 집계 -->
     <select id="findDashboardSummary" resultType="com.logisnine.monitorweb.dto.DashboardSummaryView">
 
@@ -225,14 +117,13 @@
 
 
     <!--
-        지도 표시용 운송 조회.
+    지도 표시용 운송 기본 정보 조회.
 
-        완료된 운송은 실시간 관제 대상에서 제외한다.
-        사용자가 선택한 상태 필터를 적용하며 건수 제한은 두지 않는다.
-    -->
-    <select id="findDashboardMarkers" resultType="com.logisnine.monitorweb.dto.ShipmentListView">
-
-        WITH target_shipments AS MATERIALIZED (
+    현재 선택한 운송 상태 필터를 적용하며,
+    운송 완료 건은 지도 표시 대상에서 제외한다.
+-->
+    <select id="findDashboardMarkers"
+            resultType="com.logisnine.monitorweb.dto.ShipmentListView">
 
         <include refid="shipmentColumns"/>
 
@@ -240,22 +131,19 @@
 
         <include refid="shipmentStatusFilter"/>
 
-        )
-
-        <include refid="shipmentMonitoringData"/>
+        <include refid="shipmentOrder"/>
 
     </select>
 
 
     <!--
-        하단 운송 목록 조회.
+    하단 운송 카드 목록의 기본 정보 조회.
 
-        상태 필터를 먼저 적용하고 정렬한 뒤
-        요청한 건수만큼 조회한다.
+    선택한 상태 필터에 해당하는 운송을
+    요청한 건수만큼 조회한다.
     -->
-    <select id="findShipmentList" resultType="com.logisnine.monitorweb.dto.ShipmentListView">
-
-        WITH target_shipments AS MATERIALIZED (
+    <select id="findShipmentList"
+            resultType="com.logisnine.monitorweb.dto.ShipmentListView">
 
         <include refid="shipmentColumns"/>
 
@@ -267,69 +155,34 @@
 
         LIMIT #{limit}
 
-        )
-
-        <include refid="shipmentMonitoringData"/>
-
     </select>
 
     <!--
-    대시보드 최근 이벤트 조회.
+    대시보드 최근 이벤트 조회
 
-    전체 운송에서 발생한 온도 이탈 및 충격 이벤트 중
-    최근 발생한 5건을 조회한다.
-
-    장비 할당 이력이 존재하는 경우 해당 Gateway를 우선 표시한다.
+    - 온도 이탈 및 충격 이벤트를 조회한다.
+    - Gateway ID는 shipments 테이블의 운송 정보를 사용한다.
+    - 발생 시간이 가장 최근인 이벤트 5건을 조회한다.
     -->
-    <select id="findRecentDashboardEvents" resultType="com.logisnine.monitorweb.dto.DashboardEventView">
+    <select id="findRecentDashboardEvents"
+            resultType="com.logisnine.monitorweb.dto.DashboardEventView">
 
         SELECT
-        a.alert_id,
-        a.shipment_id,
-
-        COALESCE(
-        current_assignment.gateway_id,
-        s.gateway_id
-        ) AS gateway_id,
-
-        s.vehicle_number,
-        s.cargo_name,
-
-        a.alert_type,
-        a.status,
-        a.detected_at,
-        a.extreme_value,
-        a.threshold_value
-
-        FROM alerts a
-
-        JOIN shipments s
-        ON s.shipment_id = a.shipment_id
-
-        LEFT JOIN LATERAL (
-
-        SELECT
-        assignment.gateway_id
-
-        FROM shipment_device_assignments assignment
-
-        WHERE assignment.shipment_id = s.shipment_id
-
-        ORDER BY
-        (assignment.unassigned_at IS NULL) DESC,
-        assignment.assigned_at DESC,
-        assignment.assignment_id DESC
-
-        LIMIT 1
-
-        ) current_assignment ON TRUE
-
+            a.alert_id,
+            a.shipment_id,
+            s.gateway_id,
+            s.vehicle_number,
+            s.cargo_name,
+            a.alert_type,
+            a.status,
+            a.detected_at,
+            a.extreme_value,
+            a.threshold_value
+        FROM alerts a JOIN shipments s ON s.shipment_id = a.shipment_id
         WHERE a.alert_type IN ('TEMP_HIGH', 'TEMP_LOW', 'SHOCK')
-
         ORDER BY
-        a.detected_at DESC,
-        a.alert_id DESC
-
+            a.detected_at DESC,
+            a.alert_id DESC
         LIMIT 5
 
     </select>
